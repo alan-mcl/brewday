@@ -48,7 +48,7 @@ Main code module groupings:
 
 Build and packaging are Ant-based (`build.xml`), with separate concerns for compile/package and distribution assembly.
 
-- Entry point for packaged desktop app: `mclachlan.brewday.ui.swing.app.SwingApp` (`build.xml` / `jpackage` manifest). `src/dist/launch4j.config.xml` and `run.cmd` are historical and are not used by current packaging.
+- Entry point for packaged desktop app: `mclachlan.brewday.ui.swing.app.SwingApp` (`build.xml` / `jpackage` manifest). `run.sh` compiles and launches the development build from the repository root. `src/dist/launch4j.config.xml` is historical and is not used by current packaging.
 - Runtime defaults in `src/dist/dist.brewday.cfg` (app version, DB path, logging)
 - Third-party dependencies are checked into `lib`
 - Distribution assets include data files, templates, string bundles, and runtime libs

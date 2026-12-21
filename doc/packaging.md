@@ -95,7 +95,9 @@ Before a release build:
 - Confirm **`lib/app/release_notes.txt`**, **`lib/app/README.md`**, **`lib/app/LICENSE.TXT`**, and **`lib/app/doc/user-guide.md`** exist under the app-image root (layout may vary slightly by JDK; paths are under the directory that contains **`brewday.cfg`**).
 - Confirm that **`lib/`** does not contain `*-sources.jar` files.
 
-Historical files: **`run.cmd`** and **`src/dist/launch4j.config.xml`** belong to the earlier launcher setup. Current packaging uses **`jpackage`**.
+Development launch: **`run.sh`** in the repository root compiles the current sources and starts `SwingApp` with the repository `brewday.cfg`, whose version is **DEV**.
+
+Historical file: **`src/dist/launch4j.config.xml`** belongs to the earlier launcher setup. Current packaging uses **`jpackage`**.
 - Open a recipe and run **Water Builder / LP path** once (covers **Commons Math** + **`java.desktop`**).
 - Exercise **Export** / FreeMarker-backed document generation (`./data/templates` on disk).
 

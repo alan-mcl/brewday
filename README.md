@@ -69,11 +69,11 @@ Screenshots
 
 ![All grain step mash](doc/img/all_grain.png)
 
-**A decoction schedule**
+**A split batch**
 
-Note that this is not a complete recipe.
+Part of the process graph showing a post-mash split for separate fermentations.
 
-![Decoction mash schedule](doc/img/decoction.png)
+![Split mash batch](doc/img/split_batch.png)
 
 **Water builder vanity shot**
 
