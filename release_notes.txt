@@ -14,7 +14,7 @@ v0.93 (???)
  - Volume lookup no longer reorders recipe steps
  - The visible batch Date column sorts chronologically
  - Measured original and final gravity update the reported batch ABV
- - ant test discovers every compiled JUnit test class, and CI runs the suite
+ - ant test discovers every compiled JUnit test class
  - Renaming a reference ingredient, water, or style updates records that refer to it
  - Screen Save All and Undo All use the same background path as the main window
  - Cancelling a dirty recipe or batch editor asks before discarding the draft
