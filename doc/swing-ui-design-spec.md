@@ -181,7 +181,9 @@ Frame-level shortcuts are registered on the root pane:
 
 Help contains **User Guide** and **About Brewday**. User Guide displays
 `doc/user-guide.md`, which describes process-centric recipes, saving, batches,
-and known limitations.
+and known limitations. `MarkdownHtml` converts the guide's Markdown into HTML,
+and the screen shows that HTML in a read-only `JEditorPane`. Headings, lists,
+bold text, and inline code are rendered.
 
 Closing the main window (title bar **X**) runs the same exit path. If
 `DirtyStateService.hasDirty()` is true, a **Yes/No** warning confirms discarding
