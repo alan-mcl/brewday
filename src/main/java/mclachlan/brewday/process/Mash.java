@@ -615,12 +615,15 @@ public class Mash extends ProcessStep
 	@Override
 	public ProcessStep clone(String newName)
 	{
+		String outputVolume = newName.equals(getName())
+			? this.outputMashVolume
+			: StringUtils.getProcessString("mash.mash.vol", newName);
 		Mash clone = new Mash(
 			newName,
 			this.getDescription(),
 			cloneIngredients(getIngredientAdditions()),
 			this.getInputMashVolume(),
-			StringUtils.getProcessString("mash.mash.vol", newName),
+			outputVolume,
 			new TimeUnit(this.duration.get()),
 			new TemperatureUnit(this.grainTemp.get()));
 		if (this.rampTime != null)

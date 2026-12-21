@@ -118,4 +118,44 @@ public class MashInfusionProcessTest
 		Volume mashOut = recipe.getVolumes().getVolume(INFUSION_OUT);
 		assertEquals(targetRest.get(CELSIUS), mashOut.getTemperature().get(CELSIUS), 0.05);
 	}
+
+	@Test
+	public void cloneAndRecipeCopyKeepInfusionWaterAdditions()
+	{
+		Water water = Database.getInstance().getWaters().values().iterator().next();
+		TimeUnit mashTime = new TimeUnit(15, MINUTES, false);
+		WaterAddition infusionWater = new WaterAddition(
+			water,
+			new VolumeUnit(5, LITRES),
+			LITRES,
+			new TemperatureUnit(100, CELSIUS),
+			mashTime);
+
+		MashInfusion mashInfusion = new MashInfusion(
+			"Sacc Rest",
+			"",
+			"mash_out",
+			"infusion_out",
+			new TimeUnit(5, MINUTES),
+			mashTime);
+		mashInfusion.getIngredientAdditions().add(infusionWater);
+
+		MashInfusion cloned = (MashInfusion)mashInfusion.clone("Sacc Rest");
+		assertEquals(1, cloned.getIngredientAdditions().size());
+		assertEquals(IngredientAddition.Type.WATER, cloned.getIngredientAdditions().get(0).getType());
+		assertEquals(infusionWater.getQuantity().get(), cloned.getIngredientAdditions().get(0).getQuantity().get(), 0.0);
+		assertEquals("infusion_out", cloned.getOutputMashVolume());
+
+		MashInfusion renamed = (MashInfusion)mashInfusion.clone("Sacc Rest copy");
+		assertEquals(1, renamed.getIngredientAdditions().size());
+		assertEquals("Sacc Rest copy mash vol", renamed.getOutputMashVolume());
+
+		Recipe recipe = new Recipe("MashInfusionCloneTest");
+		recipe.getSteps().add(mashInfusion);
+		Recipe copy = new Recipe(recipe);
+		MashInfusion copiedInfusion = (MashInfusion)copy.getSteps().get(0);
+		assertEquals(1, copiedInfusion.getIngredientAdditions().size());
+		assertEquals(IngredientAddition.Type.WATER, copiedInfusion.getIngredientAdditions().get(0).getType());
+		assertEquals("infusion_out", copiedInfusion.getOutputMashVolume());
+	}
 }

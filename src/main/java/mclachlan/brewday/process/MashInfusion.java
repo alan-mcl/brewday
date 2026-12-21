@@ -361,12 +361,17 @@ public class MashInfusion extends ProcessStep
 	@Override
 	public ProcessStep clone(String newName)
 	{
-		return new MashInfusion(
+		String outputVolume = newName.equals(getName())
+			? this.outputMashVolume
+			: StringUtils.getProcessString("mash.mash.vol", newName);
+		MashInfusion clone = new MashInfusion(
 			newName,
 			this.getDescription(),
 			this.getInputMashVolume(),
-			StringUtils.getProcessString("mash.mash.vol", newName),
+			outputVolume,
 			new TimeUnit(this.rampTime),
 			new TimeUnit(this.standTime));
+		clone.setIngredients(cloneIngredients(this.getIngredientAdditions()));
+		return clone;
 	}
 }
