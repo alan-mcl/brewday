@@ -22,6 +22,7 @@
 
 - Persistence rules:
   - Treat JSON field names as stable API; do not rename persisted keys without coordinated serializer and data migration changes.
+  - `settings.json` stores `schemaVersion`. Loading migrates older databases to the current schema. Keep migration behavior aligned with serializer changes.
   - When adding/changing persisted fields, update domain class + serializer + Database silo wiring together.
   - For new `ProcessStep.Type` or `IngredientAddition.Type`, update enum, serializer mapping, and UI creation/editor wiring together.
 
@@ -37,5 +38,9 @@
 - Packaging (`build.xml` `package-*`, `dist`/`zipdist`): update `doc/packaging.md` when prerequisites, outputs, or target names change.
 
 - Testing/validation workflow:
-  - Do not assume automated unit-test coverage.
-  - Validate changes with existing project flow: Ant compile/dist targets and targeted manual harness classes/scripts where relevant.
+  - Run `ant test`, which discovers every compiled `*Test` class. On headless Linux, run `xvfb-run -a ant test`.
+  - Run `ant test-persistence` for persistence round-trip checks.
+  - Manual harnesses in `src/main/java/mclachlan/brewday/test`, including `TestEquations` and `TestFermentationCalculator`, are listed on the release checklist in `doc/packaging.md`.
+  - Launch the development build with `run.sh` from the repository root.
+  - Delete finished entries from `doc/bug-backlog.md`. Remove an item from `stufftodo.txt` only when that work is done.
+  - Update `release_notes.txt` when the shipped status or version notes are part of the task.

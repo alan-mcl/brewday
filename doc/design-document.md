@@ -53,10 +53,6 @@ Build and packaging are Ant-based (`build.xml`), with separate concerns for comp
 - Third-party dependencies are checked into `lib`
 - Distribution assets include data files, templates, string bundles, and runtime libs
 
-### Build Caveats
-
-`build.xml` includes environment-specific assumptions (for example hardcoded local paths in some build targets), which reduce portability for contributors on different machines.
-
 ## Runtime Architecture Overview
 
 ```mermaid
@@ -410,18 +406,14 @@ When introducing or changing fields/entities:
 ## Technical Risks and Debt
 
 1. Global mutable singletons (`Brewday`, `Database`) reduce modular testability and make future concurrency harder.
-2. Serializer contracts are code-defined with no explicit versioned schema, increasing migration risk.
-3. Git backend shells out to system git; remote sync requires manual reconciliation on divergence (mitigated: no force-push/reset, commit-after-save only).
-4. Build/deployment scripts include machine-specific assumptions.
-5. Mixed historical UI/runtime artifacts (legacy scripts/components) increase maintenance complexity.
+2. Git backend shells out to system git; remote sync requires manual reconciliation on divergence (mitigated: no force-push/reset, commit-after-save only).
+3. Mixed historical runtime artifacts, including the commented launch4j configuration, increase maintenance complexity.
 
 ## Recommended Refactor Roadmap
 
-1. Introduce explicit schema version metadata in persisted JSON and migration steps.
-2. Define repository/service interfaces for better testing and dependency injection.
-3. Isolate git sync into safer, transactional workflows with stronger error handling.
-4. Reduce reflection-heavy serializers in favor of explicit mappers for critical entities.
-5. Improve build portability by removing hardcoded local environment assumptions.
+1. Define repository/service interfaces for better testing and dependency injection.
+2. Isolate git sync into safer, transactional workflows with stronger error handling.
+3. Reduce reflection-heavy serializers in favor of explicit mappers for critical entities.
 
 ## Source File Reference Index
 

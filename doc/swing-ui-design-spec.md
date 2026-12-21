@@ -3,8 +3,7 @@
 ## 1. Purpose and Scope
 
 This specification documents the completed Swing UI in sufficient detail to
-maintain and extend it. The former JavaFX UI has been removed from the codebase;
-historical behavior notes live only in [`doc/jfx-ui-design-spec.md`](jfx-ui-design-spec.md) (obsolete).
+maintain and extend it.
 
 Scope:
 
@@ -20,11 +19,6 @@ Out of scope:
 - Domain model redesign
 - Persistence/data-format redesign
 - Process calculation redesign
-- Obsolete JavaFX documentation except where it clarifies historical parity intent
-
-Optional historical reference:
-
-- `doc/jfx-ui-design-spec.md` (sources removed; archived spec only)
 
 Primary implementation anchors:
 
@@ -1701,7 +1695,6 @@ targeted practical combination of:
 - `ant compile`
 - Targeted Swing test classes under `src/test/java/mclachlan/brewday/ui/swing`
 - Manual smoke checks for the affected screen/dialog
-- Optional comparison against archived `doc/jfx-ui-design-spec.md` for historical behavior only
 
 Current Swing test coverage includes focused tests for:
 

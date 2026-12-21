@@ -1,10 +1,25 @@
-This is alpha software; it might crash while you're doing important work, delete
-your saved data, calculate your recipe wrong, etc. Data saved with this version
-may not load in future versions.
+Brewday is beta software, version 0.93, on the way to 1.0. It is used for
+day-to-day brewing. Keep your own copy of the database directory if the recipes
+and batches matter to you.
 
-Limitations include but are not limited to:
- - UI supports metric default units only
- - BJCP 2021 style guide only in the shipped reference database (mead, cider, and BJCP 2015 styles removed)
+v0.93 (???)
+=======================
+ - Mash infusion descriptions no longer fail when the calculated mash temperature is unavailable
+ - Mash infusion cloning keeps water and other ingredient additions
+ - Split and Combine step descriptions use the process labels shown in the recipe tree
+ - JSON files are written to a temporary file, forced to disk, and renamed over the destination
+ - settings.json stores schemaVersion, and loading migrates older databases
+ - First-wort hops keep the time entered on the recipe and are retained when a lauter step is cloned
+ - A new Combine step uses two different unconsumed volumes
+ - Volume lookup no longer reorders recipe steps
+ - The visible batch Date column sorts chronologically
+ - Measured original and final gravity update the reported batch ABV
+ - ant test discovers every compiled JUnit test class, and CI runs the suite
+ - Renaming a reference ingredient, water, or style updates records that refer to it
+ - Screen Save All and Undo All use the same background path as the main window
+ - Cancelling a dirty recipe or batch editor asks before discarding the draft
+ - Help includes a user guide
+ - Linux and Windows packaging documentation, the README, and the development launcher run.sh match the current build
 
 v0.92 (14 Sep)
 =======================

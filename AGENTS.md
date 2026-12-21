@@ -19,11 +19,13 @@ Guidance for AI agents modifying this repository. Follow observed project patter
 - Trace fan-out before editing:
   - Enum/type changes often require serializer + UI + domain updates.
   - Persisted model changes require serializer + `Database` wiring + data compatibility handling.
+  - `settings.json` stores `schemaVersion`. Loading migrates older databases to the current schema.
 - Keep edits minimal and local; avoid broad rewrites.
 - When you discover a bug that is out of scope for the current task, add it to `doc/bug-backlog.md` with repro notes and priority.
-- For UI changes, refer to and update the specifications in the docs folder
-  - Swing UI: [swing-ui-design-spec.md](doc/swing-ui-design-spec.md)
-  - Historical JavaFX notes (obsolete UI, sources removed): [jfx-ui-design-spec.md](doc/jfx-ui-design-spec.md)
+- Delete a `doc/bug-backlog.md` entry when that work is finished.
+- `stufftodo.txt` is the human feature list. Remove an item from it only when that work is done.
+- For UI changes, refer to and update [swing-ui-design-spec.md](doc/swing-ui-design-spec.md).
+- Launch the development build from the repository root with [`run.sh`](run.sh). It compiles the current sources and starts `SwingApp` using the repository `brewday.cfg`.
 
 ## Dominant Conventions to Preserve
 
@@ -35,6 +37,7 @@ Guidance for AI agents modifying this repository. Follow observed project patter
 ## What Not to Change Casually
 
 - Persisted JSON keys and file names in `Database`/serializers.
+- `schemaVersion` in `settings.json`, and the load-time migration that upgrades older databases.
 - `ProcessStep.Type` and `IngredientAddition.Type` mappings without full cross-layer updates.
 - Backup/restore flow in `Database.saveAll()` and `loadAll()` behavior.
 - Global singleton lifecycle and initialization order.
@@ -77,16 +80,13 @@ Guidance for AI agents modifying this repository. Follow observed project patter
 ## Validation Practice in This Repo
 
 - Build validation is Ant-based (`build.xml`) with compile/dist targets.
-- Automated tests are limited; many checks are manual harnesses in `src/main/java/mclachlan/brewday/test` and `run_*_test.cmd`.
-- For UI-impacting changes, prefer targeted harness/manual checks plus compile success.
+- `ant test` discovers every compiled `*Test` class. On headless Linux, run `xvfb-run -a ant test`.
+- `ant test-persistence` runs the persistence round-trip tests.
+- Manual harnesses remain in `src/main/java/mclachlan/brewday/test`, including `TestEquations` and `TestFermentationCalculator`. The release checklist in [`doc/packaging.md`](doc/packaging.md) lists how to run them.
+- For UI-impacting changes, run the relevant Swing tests and compile successfully.
 
-## Documentation and Phase Tracking Requirements
+## Documentation Requirements
 
-- When implementing or completing a Swing UI phase, you must update `doc/swing-ui-design-spec.md` in the same change set.
-- Keep phase statuses in section 5 accurate:
-  - move `TODO`/`In Progress` -> `Implemented` when scope is delivered,
-  - do not leave completed phases marked in-progress.
-- Update `Current implementation references` when new key Swing surfaces/dialogs are introduced for that phase.
-- Add or update concise phase closure notes when they help explain parity-complete behavior delivered.
-- For UI work, verify documentation consistency with `doc/swing-ui-design-spec.md`. Use `doc/jfx-ui-design-spec.md` only as optional historical context (JavaFX UI removed).
-- Do not edit stufftodo.txt or release_notes.txt: these are for human curation.
+- When a change affects Swing UI behavior, update `doc/swing-ui-design-spec.md` in the same change set so it matches the implementation.
+- For UI work, verify documentation consistency with `doc/swing-ui-design-spec.md`.
+- Update `release_notes.txt` when the shipped status or version notes are part of the task.
