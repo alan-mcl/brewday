@@ -116,6 +116,7 @@ public class SwingAppFrame extends JFrame
 
 		registerScreens();
 		refreshRecipeTagNodes();
+		DatabaseActionsCoordinator.register(databaseActions);
 
 		JScrollPane navScroll = new JScrollPane(navTree);
 		navScroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
@@ -260,7 +261,9 @@ public class SwingAppFrame extends JFrame
 			case UI_SETTINGS_RECOMMENDATIONS -> new RecommendationSettingsScreen();
 			case UI_SETTINGS_UNITS -> new UiUnitSettingsScreen();
 			case HELP -> new NavLandingScreen(this::selectScreen, getUiString("ui.help"),
+				new NavLandingScreen.Destination(ScreenKey.USER_GUIDE, getUiString("ui.help.guide")),
 				new NavLandingScreen.Destination(ScreenKey.ABOUT, getUiString("ui.about")));
+			case USER_GUIDE -> new UserGuideScreen();
 			case ABOUT -> new AboutScreen();
 		};
 	}
@@ -314,6 +317,7 @@ public class SwingAppFrame extends JFrame
 		node(uiSettings, getUiString("settings.ui.units"), ScreenKey.UI_SETTINGS_UNITS);
 
 		DefaultMutableTreeNode help = node(root, getUiString("ui.help"), ScreenKey.HELP);
+		node(help, getUiString("ui.help.guide"), ScreenKey.USER_GUIDE);
 		node(help, getUiString("ui.about"), ScreenKey.ABOUT);
 
 		JTree tree = new JTree(new DefaultTreeModel(root));
@@ -428,6 +432,13 @@ public class SwingAppFrame extends JFrame
 		return false;
 	}
 
+	@Override
+	public void dispose()
+	{
+		DatabaseActionsCoordinator.unregister(databaseActions);
+		super.dispose();
+	}
+
 	void refreshAllScreens()
 	{
 		for (SwingScreen s : screens.values())
@@ -439,6 +450,21 @@ public class SwingAppFrame extends JFrame
 		}
 	}
 
+	private final DatabaseActionsCoordinator.Actions databaseActions = new DatabaseActionsCoordinator.Actions()
+	{
+		@Override
+		public void saveAll()
+		{
+			saveAllInBackground();
+		}
+
+		@Override
+		public void undoAll()
+		{
+			reloadDatabaseFromDisk(getUiString("swing.status.reloading"), getUiString("swing.status.undo.all.done"), false);
+		}
+	};
+
 	private void globalSaveAll()
 	{
 		int opt = JOptionPane.showConfirmDialog(this,
@@ -449,6 +475,11 @@ public class SwingAppFrame extends JFrame
 		{
 			return;
 		}
+		saveAllInBackground();
+	}
+
+	private void saveAllInBackground()
+	{
 		status.setText(getUiString("swing.status.saving"));
 		new SwingWorker<Void, Void>()
 		{

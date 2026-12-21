@@ -18,9 +18,14 @@
 package mclachlan.brewday.db;
 
 import java.io.*;
+import java.nio.ByteBuffer;
+import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.nio.file.StandardOpenOption;
 import java.util.*;
 import mclachlan.brewday.Brewday;
 import mclachlan.brewday.BrewdayException;
@@ -329,7 +334,18 @@ public class Database
 
 			Brewday.getInstance().getLog().log(Log.DEBUG, "db load settings");
 			settings = new Settings(settingsSilo.load(settingsReader, this));
-			Settings.migrateLegacyHopBitternessSettings(settings.getSettings());
+			int loadedSchemaVersion = SchemaMigration.readVersion(settings.getSettings());
+			SchemaMigration.rejectNewerVersion(loadedSchemaVersion);
+			boolean schemaNeedsMigration = loadedSchemaVersion < SchemaMigration.CURRENT_VERSION;
+			if (schemaNeedsMigration)
+			{
+				SchemaMigration.migrateSettingsToVersion1(settings.getSettings());
+			}
+			else
+			{
+				SchemaMigration.normaliseSettingValues(settings.getSettings());
+				Settings.migrateLegacyHopBitternessSettings(settings.getSettings());
+			}
 			migrateGitSettings();
 
 			Brewday.getInstance().getLog().log(Log.DEBUG, "db load strings");
@@ -352,6 +368,16 @@ public class Database
 			equipmentProfiles = equipmentSilo.load(equipmentsReader, this);
 			recipes = recipeSilo.load(recipesReader, this);
 			batches = batchSilo.load(batchesReader, this);
+
+			if (schemaNeedsMigration)
+			{
+				StandStepMigration.Result standMigration = StandStepMigration.migrateRecipes(recipes.values());
+				standMigration = standMigration.merge(StandStepMigration.migrateRecipes(processTemplates.values()));
+				for (String warning : standMigration.warnings())
+				{
+					Brewday.getInstance().getLog().log(Log.LOUD, "schema migration: " + warning);
+				}
+			}
 
 			settingsReader.close();
 			uiStringsReader.close();
@@ -378,6 +404,20 @@ public class Database
 			{
 				Brewday.getInstance().getLog().log(Log.DEBUG, "init git backend");
 				gitBackend = new GitBackend();
+			}
+
+			if (schemaNeedsMigration)
+			{
+				try
+				{
+					saveAll();
+				}
+				catch (RuntimeException e)
+				{
+					Brewday.getInstance().getLog().log(
+						Log.LOUD,
+						"could not save migrated database schema: " + e.getMessage());
+				}
 			}
 		}
 		catch (IOException e)
@@ -478,13 +518,72 @@ public class Database
 	}
 
 	/*-------------------------------------------------------------------------*/
+	/**
+	 * Writes {@code fileContents} by writing a sibling temporary file, forcing it
+	 * to disk, and renaming it over the destination. A crash during the write
+	 * leaves the previous destination intact.
+	 */
 	private void writeToDisk(String fileName,
 		String fileContents) throws IOException
 	{
-		FileWriter fileWriter = new FileWriter(resolveAppPath(fileName), StandardCharsets.UTF_8);
-		fileWriter.write(fileContents);
-		fileWriter.flush();
-		fileWriter.close();
+		Path target = new File(resolveAppPath(fileName)).toPath();
+		Path dir = target.getParent();
+		if (dir == null)
+		{
+			dir = Path.of(".");
+		}
+		Files.createDirectories(dir);
+
+		Path temp = Files.createTempFile(dir, target.getFileName().toString() + ".", ".tmp");
+		boolean moved = false;
+		try
+		{
+			byte[] bytes = fileContents.getBytes(StandardCharsets.UTF_8);
+			try (FileChannel channel = FileChannel.open(
+				temp,
+				StandardOpenOption.WRITE,
+				StandardOpenOption.TRUNCATE_EXISTING))
+			{
+				ByteBuffer buffer = ByteBuffer.wrap(bytes);
+				while (buffer.hasRemaining())
+				{
+					channel.write(buffer);
+				}
+				channel.force(true);
+			}
+
+			try
+			{
+				Files.move(
+					temp,
+					target,
+					StandardCopyOption.ATOMIC_MOVE,
+					StandardCopyOption.REPLACE_EXISTING);
+			}
+			catch (AtomicMoveNotSupportedException e)
+			{
+				Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
+			}
+			moved = true;
+
+			// Persist the directory entry for the rename where the platform allows it.
+			try (FileChannel dirChannel = FileChannel.open(dir, StandardOpenOption.READ))
+			{
+				dirChannel.force(true);
+			}
+			catch (IOException ignored)
+			{
+				// Some platforms cannot open a directory as a channel. The file
+				// contents were already forced before the rename.
+			}
+		}
+		finally
+		{
+			if (!moved)
+			{
+				Files.deleteIfExists(temp);
+			}
+		}
 	}
 
 	/*-------------------------------------------------------------------------*/

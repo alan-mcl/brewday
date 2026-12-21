@@ -49,6 +49,11 @@ public class SimpleMapSilo<V extends V2DataObject> implements V2SiloMap<V>
 		{
 			V v = (V)serialiser.fromMap(map, db);
 
+			if (result.containsKey(v.getName()))
+			{
+				throw new mclachlan.brewday.BrewdayException(
+					"Duplicate name [" + v.getName() + "] in database file");
+			}
 			result.put(v.getName(), v);
 		}
 

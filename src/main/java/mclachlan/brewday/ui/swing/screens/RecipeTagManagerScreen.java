@@ -17,6 +17,8 @@
 
 package mclachlan.brewday.ui.swing.screens;
 
+import mclachlan.brewday.ui.swing.app.DatabaseActionsCoordinator;
+
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
@@ -413,17 +415,19 @@ public class RecipeTagManagerScreen extends JPanel implements SwingScreen
 			return;
 		}
 		stopTableEdit();
-		try
+		if (DatabaseActionsCoordinator.requestSaveAll())
 		{
-			Database.getInstance().saveAll();
-			dirtyState.clear();
-			refresh();
-			onRecipeTagsDirty.run();
+			return;
 		}
-		catch (Exception ex)
-		{
-			SwingUiErrors.showError(parent, ex, getUiString("ui.error"));
-		}
+		DatabaseActionsCoordinator.runInBackground(
+			parent,
+			dirtyState,
+			DatabaseActionsCoordinator.databaseSave(),
+			() ->
+			{
+				refresh();
+				onRecipeTagsDirty.run();
+			});
 	}
 
 	/*-------------------------------------------------------------------------*/
@@ -436,17 +440,19 @@ public class RecipeTagManagerScreen extends JPanel implements SwingScreen
 			return;
 		}
 		stopTableEdit();
-		try
+		if (DatabaseActionsCoordinator.requestUndoAll())
 		{
-			Database.getInstance().loadAll();
-			dirtyState.clear();
-			refresh();
-			onRecipeTagsDirty.run();
+			return;
 		}
-		catch (Exception ex)
-		{
-			SwingUiErrors.showError(parent, ex, getUiString("ui.error"));
-		}
+		DatabaseActionsCoordinator.runInBackground(
+			parent,
+			dirtyState,
+			DatabaseActionsCoordinator.databaseLoad(),
+			() ->
+			{
+				refresh();
+				onRecipeTagsDirty.run();
+			});
 	}
 
 	/*-------------------------------------------------------------------------*/

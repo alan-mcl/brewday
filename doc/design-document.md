@@ -48,7 +48,7 @@ Main code module groupings:
 
 Build and packaging are Ant-based (`build.xml`), with separate concerns for compile/package and distribution assembly.
 
-- Entry point for packaged desktop app: `mclachlan.brewday.ui.swing.app.SwingApp` (`build.xml` / `jpackage` manifest; `src/dist/launch4j.config.xml` for legacy Windows wrapper)
+- Entry point for packaged desktop app: `mclachlan.brewday.ui.swing.app.SwingApp` (`build.xml` / `jpackage` manifest). `src/dist/launch4j.config.xml` and `run.cmd` are historical and are not used by current packaging.
 - Runtime defaults in `src/dist/dist.brewday.cfg` (app version, DB path, logging)
 - Third-party dependencies are checked into `lib`
 - Distribution assets include data files, templates, string bundles, and runtime libs
@@ -127,10 +127,10 @@ Files are loaded and saved centrally by `Database`.
 | `hops.json` | `Hop` |
 | `yeasts.json` | `Yeast` |
 | `miscs.json` | `Misc` |
-| `water.json` | `Water` |
-| `water_parameters.json` | `WaterParameters` |
+| `waters.json` | `Water` |
+| `waterparameters.json` | `WaterParameters` |
 | `styles.json` | `Style` |
-| `equipment_profiles.json` | `EquipmentProfile` |
+| `equipmentprofiles.json` | `EquipmentProfile` |
 | `settings.json` | Settings map |
 
 Representative examples exist under `test_data/test_db`.
@@ -297,6 +297,19 @@ Recipes model starters without a dedicated process step type:
 ### Full Save
 
 `Database.saveAll()` copies all `*.json` to `dbDir/backup/` before writing. On write failure, `restoreDb()` replaces live files from that backup. Partial multi-file writes are rolled back as a set.
+
+Each JSON file is written to a sibling temporary file, forced to disk, and then renamed over the destination. A crash or power loss during that write leaves the previous destination file intact, so the next load does not see truncated JSON. If a destination is nevertheless unreadable, restore it manually from `dbDir/backup/`; crash recovery from the backup is not automatic. Atomic rename falls back to a replacing move when the filesystem does not support atomic moves.
+
+### Schema version
+
+`settings.json` stores `schemaVersion`. Databases without that key are treated as version 0. On load, version 0 is migrated to version 1:
+
+- legacy singular keys `hop.bitterness.formula` and `mash.ph.model` are copied to the plural keys when those are absent, then removed;
+- unused Google Drive keys and `ui.theme` are removed;
+- legacy `Stand` steps are migrated to `Steep`, `HopStand`, or `YeastRehydrate` where `StandStepMigration` can classify them;
+- the migrated database is saved with `schemaVersion` set to `1`.
+
+A database whose `schemaVersion` is newer than the supported version is rejected. Duplicate names in an array silo fail the load instead of silently keeping the last entry. Numeric and boolean JSON values are accepted whether they are stored as JSON scalars or as strings.
 
 ### Settings-Only Save
 

@@ -132,8 +132,12 @@ public class Lauter extends ProcessStep
 		List<HopAddition> hopCharges = new ArrayList<>();
 		for (HopAddition ia : getHopAdditions())
 		{
-			ia.setTime(new TimeUnit(60, MINUTES));
-			hopCharges.add((HopAddition)ia);
+			// First-wort utilisation is evaluated at 60 minutes. Apply that time on a
+			// copy so the recipe's hop addition keeps the time the user entered.
+			HopAddition charge = (HopAddition)ia.clone();
+			charge.setUse(ia.getUse());
+			charge.setTime(new TimeUnit(60, MINUTES));
+			hopCharges.add(charge);
 		}
 
 		List<Settings.HopBitternessFormula> reportedFormulas =
@@ -413,12 +417,19 @@ public class Lauter extends ProcessStep
 	@Override
 	public ProcessStep clone(String newName)
 	{
-		return new Lauter(
+		boolean sameName = newName.equals(getName());
+		Lauter clone = new Lauter(
 			newName,
 			this.getDescription(),
 			this.getInputMashVolume(),
-			StringUtils.getProcessString("lauter.mash.vol", newName),
-			StringUtils.getProcessString("lauter.first.runnings", newName));
+			sameName
+				? this.outputLauteredMashVolume
+				: StringUtils.getProcessString("lauter.mash.vol", newName),
+			sameName
+				? this.outputFirstRunnings
+				: StringUtils.getProcessString("lauter.first.runnings", newName));
+		clone.setIngredients(cloneIngredients(this.getIngredientAdditions()));
+		return clone;
 	}
 }
 

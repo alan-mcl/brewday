@@ -54,6 +54,10 @@ public class SwingHopAdditionDialogTest
 		HopStand hopStand = (HopStand)RecipeEditorSteps.createStep(r, ProcessStep.Type.HOP_STAND);
 		r.getSteps().add(hopStand);
 
+		String inventoryOnlyKey = Settings.INGREDIENT_ADDITIONS_FROM_INVENTORY_ONLY;
+		String previousInventoryOnly = Database.getInstance().getSettings().get(inventoryOnlyKey);
+		Database.getInstance().getSettings().set(inventoryOnlyKey, "false");
+
 		SwingHopAdditionDialog[] holder = new SwingHopAdditionDialog[1];
 		SwingUtilities.invokeAndWait(() ->
 		{
@@ -82,6 +86,11 @@ public class SwingHopAdditionDialogTest
 		boolean after = Boolean.parseBoolean(Database.getInstance().getSettings().get(key));
 		assertTrue(before != after);
 
+		if (d.getOnlyInventoryCheckboxForTest().isSelected())
+		{
+			SwingUtilities.invokeAndWait(() -> d.getOnlyInventoryCheckboxForTest().doClick());
+		}
+
 		SwingUtilities.invokeAndWait(() ->
 		{
 			d.getTableForTest().setRowSelectionInterval(0, 0);
@@ -97,5 +106,7 @@ public class SwingHopAdditionDialogTest
 		assertNotNull(out);
 		assertNotNull(out.getHop());
 		assertTrue(out.getQuantity().get(out.getUnit()) > 0);
+		Database.getInstance().getSettings().set(inventoryOnlyKey, previousInventoryOnly);
+		Database.getInstance().saveSettings();
 	}
 }

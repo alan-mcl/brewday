@@ -53,7 +53,7 @@
         </not>
     </condition>
 
-    <!-- launch4j -->
+    <!-- Historical launch4j task. Current Windows packaging uses jpackage (package-windows-exe). -->
 <!--    <property name="launch4j.dir" location="e:/utils/launch4j"/>-->
 <!--
     <taskdef name="launch4j"
@@ -179,66 +179,20 @@
             <isset property="test.awt.headless"/>
         </condition>
         <property name="test.jvmargs" value="-Dbrewday.ui.suppressDialogs=true"/>
-        <java classname="org.junit.runner.JUnitCore" fork="true" failonerror="true" classpathref="test.class.path">
+        <!-- Discover every compiled *Test class under the test output directory. -->
+        <java classname="mclachlan.brewday.testsupport.AllJUnitTests" fork="true" failonerror="true" classpathref="test.class.path">
             <jvmarg line="${test.jvmargs}"/>
-            <arg value="mclachlan.brewday.ui.swing.app.DirtyStateServiceTest"/>
-            <arg value="mclachlan.brewday.ui.swing.app.SwingUiErrorsTest"/>
-            <arg value="mclachlan.brewday.ui.swing.app.SwingAppFrameNavigationTest"/>
-            <arg value="mclachlan.brewday.ui.swing.screens.AboutScreenTest"/>
-            <arg value="mclachlan.brewday.ui.swing.dialogs.EditWaterDialogTest"/>
-            <arg value="mclachlan.brewday.ui.swing.dialogs.EditWaterParametersDialogTest"/>
-            <arg value="mclachlan.brewday.ui.swing.dialogs.EditFermentableDialogTest"/>
-            <arg value="mclachlan.brewday.ui.swing.widgets.SwingQuantityEditWidgetTest"/>
-            <arg value="mclachlan.brewday.ui.swing.widgets.SwingQuantitySelectAndEditWidgetTest"/>
-            <arg value="mclachlan.brewday.ui.swing.screens.InventoryScreenTest"/>
-            <arg value="mclachlan.brewday.ui.swing.screens.WaterScreenTest"/>
-            <arg value="mclachlan.brewday.ui.swing.screens.WaterParametersScreenTest"/>
-            <arg value="mclachlan.brewday.ui.swing.screens.FermentablesScreenTest"/>
-            <arg value="mclachlan.brewday.ui.swing.screens.EquipmentProfilesScreenTest"/>
-            <arg value="mclachlan.brewday.ui.swing.screens.RecipesScreenTest"/>
-            <arg value="mclachlan.brewday.ui.swing.screens.RecipesScreenEditNavTest"/>
-            <arg value="mclachlan.brewday.ui.swing.screens.ProcessTemplatesScreenTest"/>
-            <arg value="mclachlan.brewday.ui.swing.dialogs.RecipeEditorDialogTest"/>
-            <arg value="mclachlan.brewday.ui.swing.widgets.SwingRecipeTreeTest"/>
-            <arg value="mclachlan.brewday.ui.swing.widgets.SwingComputedVolumePaneTest"/>
-            <arg value="mclachlan.brewday.ui.swing.widgets.SwingProcessStepPaneTest"/>
-            <arg value="mclachlan.brewday.ui.swing.widgets.SwingHeatPaneTest"/>
-            <arg value="mclachlan.brewday.ui.swing.widgets.SwingMashPaneTest"/>
-            <arg value="mclachlan.brewday.ui.swing.widgets.SwingStandPaneTest"/>
-            <arg value="mclachlan.brewday.ui.swing.widgets.SwingHopAdditionPaneTest"/>
-            <arg value="mclachlan.brewday.ui.swing.widgets.SwingMiscAdditionPaneTest"/>
-            <arg value="mclachlan.brewday.ui.swing.widgets.SwingWaterAdditionPaneTest"/>
-            <arg value="mclachlan.brewday.ui.swing.dialogs.SwingHopAdditionDialogTest"/>
-            <arg value="mclachlan.brewday.ui.swing.dialogs.SwingWaterAdditionDialogTest"/>
-            <arg value="mclachlan.brewday.ui.swing.widgets.SwingCombinePaneTest"/>
-            <arg value="mclachlan.brewday.ui.swing.widgets.SwingTagBarWidgetTest"/>
-            <arg value="mclachlan.brewday.ui.swing.dialogs.SwingNewStepDialogTest"/>
-            <arg value="mclachlan.brewday.ui.swing.dialogs.SwingRenameRecipeDialogTest"/>
-            <arg value="mclachlan.brewday.ui.swing.dialogs.SwingDuplicateRecipeDialogTest"/>
-            <arg value="mclachlan.brewday.ui.swing.screens.EquipmentRecipeCascadeTest"/>
-            <arg value="mclachlan.brewday.ui.swing.dialogs.EditEquipmentProfileDialogTest"/>
-            <arg value="mclachlan.brewday.ui.swing.dialogs.NewRecipeDialogTest"/>
-            <arg value="mclachlan.brewday.ui.swing.screens.BatchesScreenTest"/>
-            <arg value="mclachlan.brewday.ui.swing.dialogs.NewBatchDialogTest"/>
-            <arg value="mclachlan.brewday.ui.swing.app.RecipeBatchCascadeTest"/>
-            <arg value="mclachlan.brewday.recipe.RecipeProcessDagTest"/>
-            <arg value="mclachlan.brewday.recommend.InventoryMatchCalculatorTest"/>
-            <arg value="mclachlan.brewday.recommend.RecommendationSettingsTest"/>
-            <arg value="mclachlan.brewday.recommend.SeasonalLightnessSupportTest"/>
-            <arg value="mclachlan.brewday.recommend.BrewRecommendationEngineTest"/>
-            <arg value="mclachlan.brewday.BrewdayParseQuantityTest"/>
-            <arg value="mclachlan.brewday.batch.BatchAnalyserTest"/>
-            <arg value="mclachlan.brewday.process.VolumeRegistryImmutabilityTest"/>
-            <arg value="mclachlan.brewday.db.StandStepMigrationTest"/>
-            <arg value="mclachlan.brewday.process.StandCoolingTest"/>
-            <arg value="mclachlan.brewday.process.FermentCarbonationTest"/>
-            <arg value="mclachlan.brewday.process.BatchSpargePhTest"/>
-            <arg value="mclachlan.brewday.importexport.beerxml.BeerXmlFermentableColourTest"/>
-            <arg value="mclachlan.brewday.importexport.beerxml.BeerXmlMashRampTimeTest"/>
-            <arg value="mclachlan.brewday.importexport.beerxml.BeerXmlDecoctionMashVolumeTest"/>
-            <arg value="mclachlan.brewday.importexport.beerxml.BeerXmlInfusionWaterTempTest"/>
-            <arg value="mclachlan.brewday.math.MashInfusionTempTest"/>
-            <arg value="mclachlan.brewday.process.MashInfusionProcessTest"/>
+            <arg value="${build.test}"/>
+        </java>
+    </target>
+
+    <!--======================================================================-->
+    <target name="test-persistence" depends="compile-tests"
+            description="Load, save, and reload the persistence fixture, including schema migration.">
+        <java classname="org.junit.runner.JUnitCore" fork="true" failonerror="true" classpathref="test.class.path">
+            <jvmarg line="-Dbrewday.ui.suppressDialogs=true"/>
+            <arg value="mclachlan.brewday.db.DatabaseSchemaMigrationTest"/>
+            <arg value="mclachlan.brewday.db.DatabaseAtomicWriteTest"/>
         </java>
     </target>
 
@@ -276,7 +230,7 @@
             <local name="pkg.manifest.cp"/>
             <manifestclasspath property="pkg.manifest.cp" jarfile="${package.stage}${file.separator}brewday.jar">
                 <classpath>
-                    <fileset dir="${package.stage}/lib" includes="**/*.jar"/>
+                    <fileset dir="${package.stage}/lib" includes="**/*.jar" excludes="**/*-sources.jar"/>
                 </classpath>
             </manifestclasspath>
             <jar jarfile="${package.stage}/brewday.jar" basedir="${build}">
@@ -305,9 +259,13 @@
             <sysproperty key="brewday.prod.db.dir" value="${package.prod.db.work}"/>
         </java>
 
+        <delete>
+            <fileset dir="${package.stage}/lib" includes="**/*-sources.jar"/>
+        </delete>
         <copy todir="${package.stage}/lib">
             <fileset dir="lib">
                 <include name="**/*.jar"/>
+                <exclude name="**/*-sources.jar"/>
                 <exclude name="test/**"/>
                 <exclude name="javafx/**"/>
                 <exclude name="jfxtras/**"/>
@@ -318,6 +276,8 @@
         <copy file="src/dist/dist.brewday.cfg" tofile="${package.stage}/brewday.cfg"/>
         <copy file="release_notes.txt" tofile="${package.stage}/release_notes.txt"/>
         <copy file="README.md" tofile="${package.stage}/README.md"/>
+        <mkdir dir="${package.stage}/doc"/>
+        <copy file="doc/user-guide.md" tofile="${package.stage}/doc/user-guide.md"/>
         <copy file="${package.license.file}" tofile="${package.stage}/LICENSE.TXT"/>
 
         <copy todir="${package.stage}/data">
@@ -337,7 +297,7 @@
         <mkdir dir="${package.base}"/>
         <path id="package.jdeps.cp">
             <pathelement location="${build}"/>
-            <fileset dir="${package.stage}/lib" includes="**/*.jar"/>
+            <fileset dir="${package.stage}/lib" includes="**/*.jar" excludes="**/*-sources.jar"/>
         </path>
         <pathconvert property="package.jdeps.cp.prop" pathsep="${path.separator}" refid="package.jdeps.cp"/>
         <exec executable="${jdk.jdeps.cmd}" failonerror="true" output="${package.base}/jdeps-line.raw.txt">

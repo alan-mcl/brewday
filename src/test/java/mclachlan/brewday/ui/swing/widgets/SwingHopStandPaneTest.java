@@ -59,7 +59,7 @@ public class SwingHopStandPaneTest
 			SwingQuantityEditWidget<?> w = findFirstQuantityWidget(pane.getFormForTest());
 			assertNotNull(w);
 			w.getTextField().setText("45");
-			w.getTextField().transferFocus();
+			for (java.awt.event.FocusListener focusListener : w.getTextField().getFocusListeners()) { focusListener.focusLost(new java.awt.event.FocusEvent(w.getTextField(), java.awt.event.FocusEvent.FOCUS_LOST)); }
 		});
 
 		SwingUtilities.invokeAndWait(() ->

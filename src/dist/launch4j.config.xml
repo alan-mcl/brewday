@@ -1,3 +1,4 @@
+<!-- Historical launch4j configuration. Current Windows packaging uses jpackage through ant package-windows-exe. -->
 <!--
   Bold elements are required.
   Underlined values are the default when the element is not specified.

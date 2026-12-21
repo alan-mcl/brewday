@@ -68,7 +68,7 @@ public class BatchSerialiser implements V2SerialiserMap<Batch>
 		String recipe = (String)map.get("recipe");
 		String date = (String)map.get("date");
 		Map<String, ?> measurements = (Map<String, ?>)map.get("measurements");
-		Boolean invConsumed = (Boolean)map.get("inventoryConsumed");
+		Boolean invConsumed = JsonScalars.asBoolean(map.get("inventoryConsumed"));
 
 		Volumes actualVolumes = new Volumes();
 

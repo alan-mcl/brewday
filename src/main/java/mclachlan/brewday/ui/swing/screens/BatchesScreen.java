@@ -1,5 +1,7 @@
 package mclachlan.brewday.ui.swing.screens;
 
+import mclachlan.brewday.ui.swing.app.DatabaseActionsCoordinator;
+
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.FlowLayout;
@@ -65,6 +67,7 @@ import static mclachlan.brewday.util.StringUtils.getUiString;
 
 public class BatchesScreen extends JPanel implements SwingScreen
 {
+	private static final int COL_DATE = 2;
 	private static final int COL_DATE_SORT = 4;
 
 	private final JFrame parent;
@@ -200,6 +203,7 @@ public class BatchesScreen extends JPanel implements SwingScreen
 		table.setAutoCreateRowSorter(true);
 		sorter = (TableRowSorter<DefaultTableModel>)table.getRowSorter();
 		sorter.setComparator(COL_DATE_SORT, Comparator.nullsLast(Comparator.naturalOrder()));
+		sorter.setComparator(COL_DATE, Comparator.nullsLast(this::compareDisplayedDates));
 		sorter.setSortKeys(java.util.List.of(new RowSorter.SortKey(COL_DATE_SORT, SortOrder.DESCENDING)));
 		if (table.getColumnModel().getColumnCount() > COL_DATE_SORT)
 		{
@@ -303,6 +307,57 @@ public class BatchesScreen extends JPanel implements SwingScreen
 				hideFilterPanel();
 			}
 		});
+	}
+
+	/**
+	 * Compares values in the visible Date column chronologically. The column
+	 * stores display text ({@code dd MMM yyyy}), so lexical order is not date order.
+	 */
+	private int compareDisplayedDates(Object left, Object right)
+	{
+		LocalDate leftDate = parseDisplayedDate(left);
+		LocalDate rightDate = parseDisplayedDate(right);
+		if (leftDate == null && rightDate == null)
+		{
+			return String.valueOf(left).compareTo(String.valueOf(right));
+		}
+		if (leftDate == null)
+		{
+			return 1;
+		}
+		if (rightDate == null)
+		{
+			return -1;
+		}
+		return leftDate.compareTo(rightDate);
+	}
+
+	private LocalDate parseDisplayedDate(Object value)
+	{
+		if (value == null)
+		{
+			return null;
+		}
+		String text = value.toString().trim();
+		if (text.isEmpty())
+		{
+			return null;
+		}
+		try
+		{
+			return LocalDate.parse(text, dateDisplay);
+		}
+		catch (java.time.format.DateTimeParseException e)
+		{
+			try
+			{
+				return LocalDate.parse(text);
+			}
+			catch (java.time.format.DateTimeParseException ignored)
+			{
+				return null;
+			}
+		}
 	}
 
 	private void updateSelectionActions()
@@ -445,16 +500,18 @@ public class BatchesScreen extends JPanel implements SwingScreen
 		{
 			return;
 		}
-		try
+		if (DatabaseActionsCoordinator.requestSaveAll())
 		{
-			dbPort.saveAll();
-			dirtyState.clear();
-			refresh();
+			return;
 		}
-		catch (Exception e)
-		{
-			dialogPort.showError(parent, e, getUiString("ui.error"));
-		}
+		DatabaseActionsCoordinator.runInBackground(
+			parent,
+			dirtyState,
+			() -> dbPort.saveAll(),
+			() ->
+			{
+				refresh();
+			});
 	}
 
 	private void undoAll()
@@ -463,16 +520,18 @@ public class BatchesScreen extends JPanel implements SwingScreen
 		{
 			return;
 		}
-		try
+		if (DatabaseActionsCoordinator.requestUndoAll())
 		{
-			dbPort.loadAll();
-			dirtyState.clear();
-			refresh();
+			return;
 		}
-		catch (Exception e)
-		{
-			dialogPort.showError(parent, e, getUiString("ui.error"));
-		}
+		DatabaseActionsCoordinator.runInBackground(
+			parent,
+			dirtyState,
+			() -> dbPort.loadAll(),
+			() ->
+			{
+				refresh();
+			});
 	}
 
 	private void exportCsv()
@@ -666,6 +725,16 @@ public class BatchesScreen extends JPanel implements SwingScreen
 	int rowFontStyle(int viewRow)
 	{
 		Component comp = table.prepareRenderer(table.getCellRenderer(viewRow, 0), viewRow, 0);
+		if (comp instanceof javax.swing.JPanel panel)
+		{
+			for (Component child : panel.getComponents())
+			{
+				if (child instanceof javax.swing.JLabel label && label.getIcon() == null && !label.getText().isEmpty())
+				{
+					return label.getFont().getStyle();
+				}
+			}
+		}
 		return comp.getFont().getStyle();
 	}
 

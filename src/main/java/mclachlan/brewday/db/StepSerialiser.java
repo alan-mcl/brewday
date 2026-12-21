@@ -236,12 +236,12 @@ public class StepSerialiser implements V2SerialiserMap<ProcessStep>
 					ingredientAdditions,
 					(String)map.get("inputMashVolume"),
 					(String)map.get("outputMashVolume"),
-					new TimeUnit((Double)map.get("duration"), Quantity.Unit.MINUTES, false),
-					new TemperatureUnit((Double)map.get("grainTemp")));
+					new TimeUnit(JsonScalars.asDouble(map.get("duration")), Quantity.Unit.MINUTES, false),
+					new TemperatureUnit(JsonScalars.asDouble(map.get("grainTemp"))));
 				if (map.get("rampTime") != null)
 				{
 					((Mash)step).setRampTime(
-						new TimeUnit((Double)map.get("rampTime"), Quantity.Unit.MINUTES));
+						new TimeUnit(JsonScalars.asDouble(map.get("rampTime")), Quantity.Unit.MINUTES));
 				}
 				break;
 
@@ -251,8 +251,8 @@ public class StepSerialiser implements V2SerialiserMap<ProcessStep>
 					desc,
 					(String)map.get("inputMashVolume"),
 					(String)map.get("outputMashVolume"),
-					new TimeUnit((Double)map.get("rampTime"), Quantity.Unit.MINUTES),
-					new TimeUnit((Double)map.get("standTime"), Quantity.Unit.MINUTES));
+					new TimeUnit(JsonScalars.asDouble(map.get("rampTime")), Quantity.Unit.MINUTES),
+					new TimeUnit(JsonScalars.asDouble(map.get("standTime")), Quantity.Unit.MINUTES));
 				break;
 
 			case LAUTER:
@@ -294,7 +294,7 @@ public class StepSerialiser implements V2SerialiserMap<ProcessStep>
 					(String)map.get("outputWortVolume"),
 					(String)map.get("outputTrubVolume"),
 					ingredientAdditions,
-					new TimeUnit((Double)map.get("duration"), Quantity.Unit.MINUTES, false),
+					new TimeUnit(JsonScalars.asDouble(map.get("duration")), Quantity.Unit.MINUTES, false),
 					readRemoveTrubAndChillerLoss(map));
 				break;
 
@@ -314,7 +314,7 @@ public class StepSerialiser implements V2SerialiserMap<ProcessStep>
 					desc,
 					(String)map.get("inputVolume"),
 					(String)map.get("outputVolume"),
-					new TemperatureUnit((Double)map.get("targetTemp")),
+					new TemperatureUnit(JsonScalars.asDouble(map.get("targetTemp"))),
 					readRemoveTrubAndChillerLoss(map));
 				break;
 
@@ -324,9 +324,9 @@ public class StepSerialiser implements V2SerialiserMap<ProcessStep>
 					desc,
 					(String)map.get("inputVolume"),
 					(String)map.get("outputVolume"),
-					new TemperatureUnit((Double)map.get("targetTemp")),
-					new TimeUnit((Double)map.get("rampTime"), Quantity.Unit.MINUTES),
-					new TimeUnit((Double)map.get("standTime"), Quantity.Unit.MINUTES));
+					new TemperatureUnit(JsonScalars.asDouble(map.get("targetTemp"))),
+					new TimeUnit(JsonScalars.asDouble(map.get("rampTime")), Quantity.Unit.MINUTES),
+					new TimeUnit(JsonScalars.asDouble(map.get("standTime")), Quantity.Unit.MINUTES));
 				break;
 
 			case FERMENT:
@@ -339,7 +339,7 @@ public class StepSerialiser implements V2SerialiserMap<ProcessStep>
 					(String)map.get("outputVolume"),
 					fermentTemps[0],
 					fermentTemps[1],
-					new TimeUnit((Double)map.get("duration"), Quantity.Unit.DAYS, false),
+					new TimeUnit(JsonScalars.asDouble(map.get("duration")), Quantity.Unit.DAYS, false),
 					ingredientAdditions,
 					readRemoveTrubAndChillerLoss(map),
 					readFermentType(map));
@@ -353,7 +353,7 @@ public class StepSerialiser implements V2SerialiserMap<ProcessStep>
 					desc,
 					(String)map.get("inputVolume"),
 					(String)map.get("outputVolume"),
-					new TimeUnit((Double)map.get("duration"), Quantity.Unit.MINUTES, false),
+					new TimeUnit(JsonScalars.asDouble(map.get("duration")), Quantity.Unit.MINUTES, false),
 					ingredientAdditions);
 				steep.setCoolingCoefficient(readCoolingCoefficient(map));
 				step = steep;
@@ -367,7 +367,7 @@ public class StepSerialiser implements V2SerialiserMap<ProcessStep>
 					desc,
 					(String)map.get("inputVolume"),
 					(String)map.get("outputVolume"),
-					new TimeUnit((Double)map.get("duration"), Quantity.Unit.MINUTES, false),
+					new TimeUnit(JsonScalars.asDouble(map.get("duration")), Quantity.Unit.MINUTES, false),
 					ingredientAdditions,
 					readRemoveTrubAndChillerLoss(map));
 				hopStand.setCoolingCoefficient(readCoolingCoefficient(map));
@@ -382,7 +382,7 @@ public class StepSerialiser implements V2SerialiserMap<ProcessStep>
 					desc,
 					(String)map.get("inputVolume"),
 					(String)map.get("outputVolume"),
-					new TimeUnit((Double)map.get("duration"), Quantity.Unit.MINUTES, false),
+					new TimeUnit(JsonScalars.asDouble(map.get("duration")), Quantity.Unit.MINUTES, false),
 					ingredientAdditions);
 				yeastRehydrate.setCoolingCoefficient(readCoolingCoefficient(map));
 				step = yeastRehydrate;
@@ -395,7 +395,7 @@ public class StepSerialiser implements V2SerialiserMap<ProcessStep>
 					desc,
 					(String)map.get("inputVolume"),
 					(String)map.get("outputVolume"),
-					new TimeUnit((Double)map.get("duration"), Quantity.Unit.MINUTES, false),
+					new TimeUnit(JsonScalars.asDouble(map.get("duration")), Quantity.Unit.MINUTES, false),
 					ingredientAdditions);
 				stand.setLegacyRemoveTrubAndChillerLoss(readRemoveTrubAndChillerLoss(map));
 				stand.setCoolingCoefficient(readCoolingCoefficient(map));
@@ -407,8 +407,8 @@ public class StepSerialiser implements V2SerialiserMap<ProcessStep>
 
 				Split.Type splitType = st==null ? Split.Type.PERCENTAGE : Split.Type.valueOf(st);
 
-				Double splitPercent = (Double)map.get("splitPercent");
-				Double splitVolume = (Double)map.get("splitVolume");
+				Double splitPercent = JsonScalars.asDouble(map.get("splitPercent"));
+				Double splitVolume = JsonScalars.asDouble(map.get("splitVolume"));
 
 				step = new Split(
 					name,
@@ -437,7 +437,7 @@ public class StepSerialiser implements V2SerialiserMap<ProcessStep>
 				CarbonationUnit forcedCarb = null;
 				if (obj != null)
 				{
-					forcedCarb = new CarbonationUnit((Double)obj);
+					forcedCarb = new CarbonationUnit(JsonScalars.asDouble(obj));
 				}
 
 				String packagingTypeStr = (String)map.get("packagingType");
@@ -463,7 +463,7 @@ public class StepSerialiser implements V2SerialiserMap<ProcessStep>
 					ingredientAdditions,
 					(String)map.get("inputVolume"),
 					(String)map.get("outputVolume"),
-					new VolumeUnit((Double)map.get("packagingLoss")),
+					new VolumeUnit(JsonScalars.asDouble(map.get("packagingLoss"))),
 					(String)map.get("styleId"),
 					packagingType,
 					carbonationMethod,
@@ -475,15 +475,15 @@ public class StepSerialiser implements V2SerialiserMap<ProcessStep>
 				break;
 
 			case FREEZE_CONCENTRATE:
-				Double fcDuration = (Double)map.get("duration");
-				Double fcFreezerTemp = (Double)map.get("freezerTemperature");
-				Double fcWaterRemoval = (Double)map.get("waterRemovalPercentOverride");
-				Double fcProcessEfficiency = (Double)map.get("processEfficiency");
-				Double fcEthanolRetention = (Double)map.get("ethanolRetentionFactor");
-				Double fcExtractRetention = (Double)map.get("extractRetentionFactor");
-				Double fcIbuRetention = (Double)map.get("ibuRetentionFactor");
-				Double fcCo2Retention = (Double)map.get("co2RetentionFactor");
-				Double fcVesselGeometry = (Double)map.get("vesselGeometryFactor");
+				Double fcDuration = JsonScalars.asDouble(map.get("duration"));
+				Double fcFreezerTemp = JsonScalars.asDouble(map.get("freezerTemperature"));
+				Double fcWaterRemoval = JsonScalars.asDouble(map.get("waterRemovalPercentOverride"));
+				Double fcProcessEfficiency = JsonScalars.asDouble(map.get("processEfficiency"));
+				Double fcEthanolRetention = JsonScalars.asDouble(map.get("ethanolRetentionFactor"));
+				Double fcExtractRetention = JsonScalars.asDouble(map.get("extractRetentionFactor"));
+				Double fcIbuRetention = JsonScalars.asDouble(map.get("ibuRetentionFactor"));
+				Double fcCo2Retention = JsonScalars.asDouble(map.get("co2RetentionFactor"));
+				Double fcVesselGeometry = JsonScalars.asDouble(map.get("vesselGeometryFactor"));
 
 				step = new FreezeConcentrate(
 					name,
@@ -549,7 +549,7 @@ public class StepSerialiser implements V2SerialiserMap<ProcessStep>
 	/*-------------------------------------------------------------------------*/
 	private static TemperatureUnit temperatureFromMap(Map map, String key)
 	{
-		Double value = (Double)map.get(key);
+		Double value = JsonScalars.asDouble(map.get(key));
 		return value == null ? null : new TemperatureUnit(value);
 	}
 

@@ -76,10 +76,26 @@ Staging injects **`--add-opens`** for common FlatLAF / Swing internals. If **`In
 
 **`package-linux-app-image`** and **`package-windows-exe`** pass **`-splash:$$APPDIR/data/img/brewday_splash.bmp`** in Ant ( **`$$`** becomes **`$`** so **`jpackage`** receives **`$APPDIR`**). The BMP must live under **`data/img/`** in the repo so **`package-stage`** copies it into the **`--input`** tree; see Oracle *Support Application Features* (**`$APPDIR`** in **`--java-options`**). HotSpot **`-splash`** image support is platform-dependent; if a given OS ignores BMP, switch to PNG/JPEG and update the path in **`build.xml`**.
 
+## Release checklist
+
+Before a release build:
+
+1. Compile with `ant compile`.
+2. Run the full JUnit suite with `ant test`. On headless Linux, use `xvfb-run -a ant test`. The target discovers every compiled `*Test` class.
+3. Run the persistence round trip with `ant test-persistence`.
+4. Run the equation harness:
+   `java -cp "build/classes:lib/gson/gson-2.8.6.jar:lib/freemarker/freemarker.jar:lib/commons-math/commons-math3-3.6.1.jar:lib/commons-csv/commons-csv-1.8.jar:lib/jgrapht/jgrapht-core-1.5.0.jar:lib/jgrapht/jheaps-0.13.jar:lib/flatlaf/flatlaf-3.5.4.jar:lib/jdatepicker/jdatepicker-2.0.1.jar" mclachlan.brewday.test.TestEquations`
+5. Run the fermentation harness:
+   `java -cp "build/classes:lib/gson/gson-2.8.6.jar:lib/freemarker/freemarker.jar:lib/commons-math/commons-math3-3.6.1.jar:lib/commons-csv/commons-csv-1.8.jar:lib/jgrapht/jgrapht-core-1.5.0.jar:lib/jgrapht/jheaps-0.13.jar:lib/flatlaf/flatlaf-3.5.4.jar:lib/jdatepicker/jdatepicker-2.0.1.jar" mclachlan.brewday.test.TestFermentationCalculator`
+6. Complete the packaging smoke checks below.
+
 ## Smoke checks after packaging
 
 - Launch from **`Brewday` app-image** directory; working directory should be the app root (where **`brewday.cfg`** lives next to **`data/`** per [`dist.brewday.cfg`](../src/dist/dist.brewday.cfg)). A brief **VM splash** ( **`brewday_splash.bmp`** ) should appear at process start before the Swing UI.
-- Confirm **`lib/app/release_notes.txt`**, **`lib/app/README.md`**, and **`lib/app/LICENSE.TXT`** exist under the app-image root (layout may vary slightly by JDK; paths are under the directory that contains **`brewday.cfg`**).
+- Confirm **`lib/app/release_notes.txt`**, **`lib/app/README.md`**, **`lib/app/LICENSE.TXT`**, and **`lib/app/doc/user-guide.md`** exist under the app-image root (layout may vary slightly by JDK; paths are under the directory that contains **`brewday.cfg`**).
+- Confirm that **`lib/`** does not contain `*-sources.jar` files.
+
+Historical files: **`run.cmd`** and **`src/dist/launch4j.config.xml`** belong to the earlier launcher setup. Current packaging uses **`jpackage`**.
 - Open a recipe and run **Water Builder / LP path** once (covers **Commons Math** + **`java.desktop`**).
 - Exercise **Export** / FreeMarker-backed document generation (`./data/templates` on disk).
 

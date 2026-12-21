@@ -168,10 +168,12 @@ public class InventoryScreenTest
 
 		dirty.markDirty("inventory");
 		invokeEdt(() -> screen.getSaveAction().actionPerformed(null));
+		SwingTestSupport.awaitBackground(() -> !dirty.hasDirty());
 		assertFalse(dirty.hasDirty());
 
 		dirty.markDirty("inventory");
 		invokeEdt(() -> screen.getUndoAction().actionPerformed(null));
+		SwingTestSupport.awaitBackground(() -> !dirty.hasDirty());
 		assertFalse(dirty.hasDirty());
 	}
 

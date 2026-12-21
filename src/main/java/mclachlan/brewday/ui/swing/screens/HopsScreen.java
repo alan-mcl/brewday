@@ -1,5 +1,7 @@
 package mclachlan.brewday.ui.swing.screens;
 
+import mclachlan.brewday.ui.swing.app.DatabaseActionsCoordinator;
+
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.FlowLayout;
@@ -79,12 +81,12 @@ public class HopsScreen extends JPanel implements SwingScreen
 
 	public HopsScreen(JFrame parent, DirtyStateService dirtyState)
 	{
-		this(parent, dirtyState, new SwingDialogPort(), new DefaultDbPort(), new NoOpRenameHook());
+		this(parent, dirtyState, new SwingDialogPort(), new DefaultDbPort(), new mclachlan.brewday.ui.swing.app.ReferenceRenameCascade(dirtyState));
 	}
 
 	HopsScreen(JFrame parent, DirtyStateService dirtyState, DialogPort dialogPort, DbPort dbPort)
 	{
-		this(parent, dirtyState, dialogPort, dbPort, new NoOpRenameHook());
+		this(parent, dirtyState, dialogPort, dbPort, new mclachlan.brewday.ui.swing.app.ReferenceRenameCascade(dirtyState));
 	}
 
 	HopsScreen(JFrame parent, DirtyStateService dirtyState, DialogPort dialogPort, DbPort dbPort, RenameHook renameHook)
@@ -423,16 +425,18 @@ public class HopsScreen extends JPanel implements SwingScreen
 		{
 			return;
 		}
-		try
+		if (DatabaseActionsCoordinator.requestSaveAll())
 		{
-			dbPort.saveAll();
-			dirtyState.clear();
-			refresh();
+			return;
 		}
-		catch (Exception e)
-		{
-			dialogPort.showError(parent, e, getUiString("ui.error"));
-		}
+		DatabaseActionsCoordinator.runInBackground(
+			parent,
+			dirtyState,
+			() -> dbPort.saveAll(),
+			() ->
+			{
+				refresh();
+			});
 	}
 
 	private void undoAll()
@@ -441,16 +445,18 @@ public class HopsScreen extends JPanel implements SwingScreen
 		{
 			return;
 		}
-		try
+		if (DatabaseActionsCoordinator.requestUndoAll())
 		{
-			dbPort.loadAll();
-			dirtyState.clear();
-			refresh();
+			return;
 		}
-		catch (Exception e)
-		{
-			dialogPort.showError(parent, e, getUiString("ui.error"));
-		}
+		DatabaseActionsCoordinator.runInBackground(
+			parent,
+			dirtyState,
+			() -> dbPort.loadAll(),
+			() ->
+			{
+				refresh();
+			});
 	}
 
 	private void exportCsv()
@@ -578,7 +584,7 @@ public class HopsScreen extends JPanel implements SwingScreen
 		void loadAll();
 	}
 
-	interface RenameHook
+	public interface RenameHook
 	{
 		void onHopRenamed(String oldName, String newName);
 	}

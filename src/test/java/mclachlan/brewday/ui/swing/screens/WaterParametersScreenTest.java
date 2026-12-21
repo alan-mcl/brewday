@@ -75,11 +75,13 @@ public class WaterParametersScreenTest
 
 		dialog.confirm = true;
 		invokeEdt(() -> screen.getSaveAction().actionPerformed(null));
+		SwingTestSupport.awaitBackground(() -> dbPort.saveCount == 1 && !dirty.hasDirty());
 		assertEquals(1, dbPort.saveCount);
 		assertFalse(dirty.hasDirty());
 
 		dirty.markDirty("water.parameters");
 		invokeEdt(() -> screen.getUndoAction().actionPerformed(null));
+		SwingTestSupport.awaitBackground(() -> dbPort.loadCount == 1 && !dirty.hasDirty());
 		assertEquals(1, dbPort.loadCount);
 		assertFalse(dirty.hasDirty());
 
@@ -195,6 +197,7 @@ public class WaterParametersScreenTest
 
 		dialog.confirm = true;
 		invokeEdt(() -> screen.getSaveAction().actionPerformed(null));
+		SwingTestSupport.awaitBackground(() -> !dirty.hasDirty());
 		assertEquals(Font.PLAIN, rowFontStyle(screen, 0));
 	}
 

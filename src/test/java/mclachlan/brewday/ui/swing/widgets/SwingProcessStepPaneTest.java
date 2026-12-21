@@ -134,7 +134,7 @@ public class SwingProcessStepPaneTest
 			SwingQuantityEditWidget<?> w = findFirstQuantityWidget(pane.getFormForTest());
 			assertNotNull(w);
 			w.getTextField().setText("33");
-			w.getTextField().transferFocus();
+			for (java.awt.event.FocusListener focusListener : w.getTextField().getFocusListeners()) { focusListener.focusLost(new java.awt.event.FocusEvent(w.getTextField(), java.awt.event.FocusEvent.FOCUS_LOST)); }
 		});
 
 		SwingUtilities.invokeAndWait(() ->
@@ -184,7 +184,7 @@ public class SwingProcessStepPaneTest
 		SwingUtilities.invokeAndWait(() -> pane.refresh(hopStand, r));
 
 		SwingUtilities.invokeAndWait(() ->
-			assertEquals(2, pane.getStepToolbarForTest().getComponentCount()));
+			assertEquals(3, pane.getStepToolbarForTest().getComponentCount()));
 	}
 
 	@Test

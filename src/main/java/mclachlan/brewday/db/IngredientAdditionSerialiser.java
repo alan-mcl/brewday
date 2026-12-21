@@ -191,10 +191,10 @@ public class IngredientAdditionSerialiser implements V2SerialiserMap<IngredientA
 
 			case WATER:
 
-				TemperatureUnit temp = new TemperatureUnit((Double)map.get("temperature"), Quantity.Unit.CELSIUS, false);
+				TemperatureUnit temp = new TemperatureUnit(JsonScalars.asDouble(map.get("temperature"), 20D), Quantity.Unit.CELSIUS, false);
 				Water water;
 
-				if (Boolean.parseBoolean((String)map.get("isCombinedWater")))
+				if (JsonScalars.asBoolean(map.get("isCombinedWater"), false))
 				{
 					water = db.getWaterSerialiser().fromMap(map, db);
 				}
@@ -264,7 +264,7 @@ public class IngredientAdditionSerialiser implements V2SerialiserMap<IngredientA
 	/*-------------------------------------------------------------------------*/
 	private static TimeUnit readTime(Map<String, ?> map)
 	{
-		Double timeSeconds = (Double)map.get("time");
+		Double timeSeconds = JsonScalars.asDouble(map.get("time"));
 		if (timeSeconds == null)
 		{
 			return new TimeUnit(0, SECONDS, false);
@@ -288,6 +288,10 @@ public class IngredientAdditionSerialiser implements V2SerialiserMap<IngredientA
 		{
 			return ((Number)value).longValue();
 		}
+		if (value instanceof String)
+		{
+			return (long)JsonScalars.asDouble(value, defaultValue);
+		}
 		return defaultValue;
 	}
 
@@ -307,13 +311,17 @@ public class IngredientAdditionSerialiser implements V2SerialiserMap<IngredientA
 		{
 			return ((Number)value).intValue();
 		}
+		if (value instanceof String)
+		{
+			return (int)JsonScalars.asDouble(value, defaultValue);
+		}
 		return defaultValue;
 	}
 
 	/*-------------------------------------------------------------------------*/
 	private static PercentageUnit readViability(Map<String, ?> map)
 	{
-		Double viability = (Double)map.get("viability");
+		Double viability = JsonScalars.asDouble(map.get("viability"));
 		return viability == null ? null : new PercentageUnit(viability, false);
 	}
 

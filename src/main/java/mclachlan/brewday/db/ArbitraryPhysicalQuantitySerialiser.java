@@ -44,10 +44,10 @@ public class ArbitraryPhysicalQuantitySerialiser implements V2SerialiserObject<A
 			return null;
 		}
 
-		Map<String, String> map = (Map)obj;
+		Map<String, ?> map = (Map<String, ?>)obj;
 
-		double amount = Double.valueOf(map.get("amount"));
-		Quantity.Unit unit = Quantity.Unit.valueOf(map.get("unit"));
+		double amount = JsonScalars.asDouble(map.get("amount"), 0D);
+		Quantity.Unit unit = Quantity.Unit.valueOf(JsonScalars.asString(map.get("unit")));
 
 		return new ArbitraryPhysicalQuantity(amount, unit);
 	}

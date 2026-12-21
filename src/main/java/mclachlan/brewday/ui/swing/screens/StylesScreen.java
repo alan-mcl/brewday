@@ -1,5 +1,7 @@
 package mclachlan.brewday.ui.swing.screens;
 
+import mclachlan.brewday.ui.swing.app.DatabaseActionsCoordinator;
+
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.FlowLayout;
@@ -70,12 +72,12 @@ public class StylesScreen extends JPanel implements SwingScreen
 
 	public StylesScreen(JFrame parent, DirtyStateService dirtyState)
 	{
-		this(parent, dirtyState, new SwingDialogPort(), new DefaultDbPort(), new NoOpRenameHook());
+		this(parent, dirtyState, new SwingDialogPort(), new DefaultDbPort(), new mclachlan.brewday.ui.swing.app.ReferenceRenameCascade(dirtyState));
 	}
 
 	StylesScreen(JFrame parent, DirtyStateService dirtyState, DialogPort dialogPort, DbPort dbPort)
 	{
-		this(parent, dirtyState, dialogPort, dbPort, new NoOpRenameHook());
+		this(parent, dirtyState, dialogPort, dbPort, new mclachlan.brewday.ui.swing.app.ReferenceRenameCascade(dirtyState));
 	}
 
 	StylesScreen(JFrame parent, DirtyStateService dirtyState, DialogPort dialogPort, DbPort dbPort, RenameHook renameHook)
@@ -281,13 +283,21 @@ public class StylesScreen extends JPanel implements SwingScreen
 	private void saveAll()
 	{
 		if (!dialogPort.confirm(parent, getUiString("editor.apply.all.msg"), getUiString("editor.apply.all"))) return;
-		try { dbPort.saveAll(); dirtyState.clear(); refresh(); } catch (Exception e){ dialogPort.showError(parent, e, getUiString("ui.error")); }
+		if (DatabaseActionsCoordinator.requestSaveAll())
+		{
+			return;
+		}
+		DatabaseActionsCoordinator.runInBackground(parent, dirtyState, () -> dbPort.saveAll(), this::refresh);
 	}
 
 	private void undoAll()
 	{
 		if (!dialogPort.confirm(parent, getUiString("editor.discard.all.msg"), getUiString("editor.discard.all"))) return;
-		try { dbPort.loadAll(); dirtyState.clear(); refresh(); } catch (Exception e){ dialogPort.showError(parent, e, getUiString("ui.error")); }
+		if (DatabaseActionsCoordinator.requestUndoAll())
+		{
+			return;
+		}
+		DatabaseActionsCoordinator.runInBackground(parent, dirtyState, () -> dbPort.loadAll(), this::refresh);
 	}
 
 	private void exportCsv()
@@ -357,7 +367,7 @@ public class StylesScreen extends JPanel implements SwingScreen
 		void loadAll();
 	}
 
-	interface RenameHook{ void onStyleRenamed(String oldName, String newName); }
+	public interface RenameHook{ void onStyleRenamed(String oldName, String newName); }
 	static class NoOpRenameHook implements RenameHook{ @Override public void onStyleRenamed(String oldName, String newName){ } }
 	static class DefaultDbPort implements DbPort
 	{

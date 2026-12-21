@@ -69,12 +69,14 @@ public class RecipesScreenTest
 
 		dialog.confirm = true;
 		invokeEdt(() -> screen.getSaveAction().actionPerformed(null));
+		SwingTestSupport.awaitBackground(() -> dbPort.saveCount == 1 && !dirty.hasDirty());
 		assertEquals(1, dbPort.saveCount);
 		assertFalse(dirty.hasDirty());
 		assertEquals(3, navRefresh.get());
 
 		dirty.markDirty("recipes");
 		invokeEdt(() -> screen.getUndoAction().actionPerformed(null));
+		SwingTestSupport.awaitBackground(() -> dbPort.loadCount == 1 && !dirty.hasDirty());
 		assertEquals(1, dbPort.loadCount);
 		assertFalse(dirty.hasDirty());
 		assertEquals(4, navRefresh.get());

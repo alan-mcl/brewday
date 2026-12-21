@@ -68,7 +68,7 @@ public class SwingHopAdditionPaneTest
 			SwingQuantityEditWidget<?> timeW = findFirstQuantityEditWidget(pane.getFormForTest());
 			assertNotNull(timeW);
 			timeW.getTextField().setText("60");
-			timeW.getTextField().transferFocus();
+			for (java.awt.event.FocusListener focusListener : timeW.getTextField().getFocusListeners()) { focusListener.focusLost(new java.awt.event.FocusEvent(timeW.getTextField(), java.awt.event.FocusEvent.FOCUS_LOST)); }
 		});
 
 		SwingUtilities.invokeAndWait(() ->

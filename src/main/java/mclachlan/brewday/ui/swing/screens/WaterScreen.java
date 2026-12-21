@@ -1,5 +1,7 @@
 package mclachlan.brewday.ui.swing.screens;
 
+import mclachlan.brewday.ui.swing.app.DatabaseActionsCoordinator;
+
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.FlowLayout;
@@ -82,12 +84,12 @@ public class WaterScreen extends JPanel implements SwingScreen
 
 	public WaterScreen(JFrame parent, DirtyStateService dirtyState)
 	{
-		this(parent, dirtyState, new SwingDialogPort(), new DefaultDbPort(), new NoOpRenameHook());
+		this(parent, dirtyState, new SwingDialogPort(), new DefaultDbPort(), new mclachlan.brewday.ui.swing.app.ReferenceRenameCascade(dirtyState));
 	}
 
 	WaterScreen(JFrame parent, DirtyStateService dirtyState, DialogPort dialogPort, DbPort dbPort)
 	{
-		this(parent, dirtyState, dialogPort, dbPort, new NoOpRenameHook());
+		this(parent, dirtyState, dialogPort, dbPort, new mclachlan.brewday.ui.swing.app.ReferenceRenameCascade(dirtyState));
 	}
 
 	WaterScreen(JFrame parent, DirtyStateService dirtyState, DialogPort dialogPort, DbPort dbPort, RenameHook renameHook)
@@ -111,7 +113,7 @@ public class WaterScreen extends JPanel implements SwingScreen
 		editAction = commandAction("common.edit", "water.edit.action", SwingIcons.IconKey.EDIT, this::editSelected);
 		duplicateAction = commandAction("common.duplicate", "water.duplicate.action", SwingIcons.IconKey.DUPLICATE, this::duplicateSelected);
 		renameAction = commandAction("editor.rename", "water.rename.action", SwingIcons.IconKey.RENAME, this::renameSelected);
-		deleteAction = commandAction("common.remove", "water.delete.action", SwingIcons.IconKey.DELETE, this::deleteSelected);
+		deleteAction = commandAction("common.delete", "water.delete.action", SwingIcons.IconKey.DELETE, this::deleteSelected);
 		editAction.setEnabled(false);
 		duplicateAction.setEnabled(false);
 		renameAction.setEnabled(false);
@@ -434,16 +436,18 @@ public class WaterScreen extends JPanel implements SwingScreen
 		{
 			return;
 		}
-		try
+		if (DatabaseActionsCoordinator.requestSaveAll())
 		{
-			dbPort.saveAll();
-			dirtyState.clear();
-			refresh();
+			return;
 		}
-		catch (Exception e)
-		{
-			dialogPort.showError(parent, e, getUiString("ui.error"));
-		}
+		DatabaseActionsCoordinator.runInBackground(
+			parent,
+			dirtyState,
+			() -> dbPort.saveAll(),
+			() ->
+			{
+				refresh();
+			});
 	}
 
 	private void undoAll()
@@ -452,16 +456,18 @@ public class WaterScreen extends JPanel implements SwingScreen
 		{
 			return;
 		}
-		try
+		if (DatabaseActionsCoordinator.requestUndoAll())
 		{
-			dbPort.loadAll();
-			dirtyState.clear();
-			refresh();
+			return;
 		}
-		catch (Exception e)
-		{
-			dialogPort.showError(parent, e, getUiString("ui.error"));
-		}
+		DatabaseActionsCoordinator.runInBackground(
+			parent,
+			dirtyState,
+			() -> dbPort.loadAll(),
+			() ->
+			{
+				refresh();
+			});
 	}
 
 	private void exportCsv()
@@ -681,7 +687,7 @@ public class WaterScreen extends JPanel implements SwingScreen
 		void loadAll();
 	}
 
-	interface RenameHook
+	public interface RenameHook
 	{
 		void onWaterRenamed(String oldName, String newName);
 	}

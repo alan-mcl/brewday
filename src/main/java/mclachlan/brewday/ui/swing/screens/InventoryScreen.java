@@ -1,5 +1,7 @@
 package mclachlan.brewday.ui.swing.screens;
 
+import mclachlan.brewday.ui.swing.app.DatabaseActionsCoordinator;
+
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.FlowLayout;
@@ -433,16 +435,18 @@ public class InventoryScreen extends JPanel implements SwingScreen
 		{
 			return;
 		}
-		try
+		if (DatabaseActionsCoordinator.requestSaveAll())
 		{
-			Database.getInstance().saveAll();
-			dirtyState.clear();
-			refresh();
+			return;
 		}
-		catch (Exception e)
-		{
-			dialogPort.showError(parent, e, getUiString("ui.error"));
-		}
+		DatabaseActionsCoordinator.runInBackground(
+			parent,
+			dirtyState,
+			DatabaseActionsCoordinator.databaseSave(),
+			() ->
+			{
+				refresh();
+			});
 	}
 
 	private void undoAll()
@@ -451,16 +455,18 @@ public class InventoryScreen extends JPanel implements SwingScreen
 		{
 			return;
 		}
-		try
+		if (DatabaseActionsCoordinator.requestUndoAll())
 		{
-			Database.getInstance().loadAll();
-			dirtyState.clear();
-			refresh();
+			return;
 		}
-		catch (Exception e)
-		{
-			dialogPort.showError(parent, e, getUiString("ui.error"));
-		}
+		DatabaseActionsCoordinator.runInBackground(
+			parent,
+			dirtyState,
+			DatabaseActionsCoordinator.databaseLoad(),
+			() ->
+			{
+				refresh();
+			});
 	}
 
 	@Override

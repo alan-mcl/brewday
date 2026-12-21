@@ -34,6 +34,10 @@ public class SwingWaterAdditionDialogTest
 		Steep steep = (Steep)RecipeEditorSteps.createStep(r, ProcessStep.Type.STEEP);
 		r.getSteps().add(steep);
 
+		String inventoryOnlyKey = mclachlan.brewday.Settings.INGREDIENT_ADDITIONS_FROM_INVENTORY_ONLY;
+		String previousInventoryOnly = Database.getInstance().getSettings().get(inventoryOnlyKey);
+		Database.getInstance().getSettings().set(inventoryOnlyKey, "false");
+
 		SwingWaterAdditionDialog[] holder = new SwingWaterAdditionDialog[1];
 		SwingUtilities.invokeAndWait(() ->
 		{
@@ -64,5 +68,6 @@ public class SwingWaterAdditionDialogTest
 		assertNotNull(out);
 		assertNotNull(out.getWater());
 		assertTrue(out.getQuantity().get(out.getUnit()) > 0);
+		Database.getInstance().getSettings().set(inventoryOnlyKey, previousInventoryOnly);
 	}
 }

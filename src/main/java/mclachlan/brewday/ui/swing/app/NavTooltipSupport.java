@@ -68,6 +68,7 @@ public final class NavTooltipSupport
 			case UI_SETTINGS_UNITS -> "nav.tooltip.ui.settings.units";
 			case HELP -> "nav.tooltip.help";
 			case ABOUT -> "nav.tooltip.about";
+			case USER_GUIDE -> "nav.tooltip.user.guide";
 		};
 		return getUiString(propertyKey);
 	}

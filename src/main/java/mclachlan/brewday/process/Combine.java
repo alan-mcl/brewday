@@ -79,8 +79,36 @@ public class Combine extends FluidVolumeProcessStep
 		super(recipe.getUniqueStepName(Type.COMBINE),
 			StringUtils.getProcessString("combine.desc"), Type.COMBINE, null, null);
 
-		setInputVolume(recipe.getVolumes().getVolumeByType(Volume.Type.WORT, recipe));
-		setInputVolume2(recipe.getVolumes().getVolumeByType(Volume.Type.WORT, recipe));
+		List<String> wortVolumes = recipe.getVolumes().getAllUnconsumedVolumesByType(
+			Volume.Type.WORT, recipe, new ProcessLog());
+		String first = wortVolumes.isEmpty() ? null : wortVolumes.get(wortVolumes.size() - 1);
+		String second = null;
+		for (int i = wortVolumes.size() - 2; i >= 0; i--)
+		{
+			String candidate = wortVolumes.get(i);
+			if (!candidate.equals(first))
+			{
+				second = candidate;
+				break;
+			}
+		}
+		if (second == null)
+		{
+			List<String> beerVolumes = recipe.getVolumes().getAllUnconsumedVolumesByType(
+				Volume.Type.BEER, recipe, new ProcessLog());
+			for (int i = beerVolumes.size() - 1; i >= 0; i--)
+			{
+				String candidate = beerVolumes.get(i);
+				if (!candidate.equals(first))
+				{
+					second = candidate;
+					break;
+				}
+			}
+		}
+
+		setInputVolume(first);
+		setInputVolume2(second);
 
 		setOutputVolume(StringUtils.getProcessString("combine.output", getName()));
 	}

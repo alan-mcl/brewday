@@ -52,9 +52,9 @@ public class QuantitySerialiser implements V2SerialiserMap<Quantity>
 	@Override
 	public Quantity fromMap(Map<String, ?> map, Database db)
 	{
-		double amount = Double.valueOf((String)map.get("amount"));
-		Quantity.Unit unit = Quantity.Unit.valueOf((String)map.get("unit"));
-		boolean estimated = (Boolean)map.get("estimate");
+		double amount = JsonScalars.asDouble(map.get("amount"), 0D);
+		Quantity.Unit unit = Quantity.Unit.valueOf(JsonScalars.asString(map.get("unit")));
+		boolean estimated = JsonScalars.asBoolean(map.get("estimate"), true);
 
 		switch (unit)
 		{

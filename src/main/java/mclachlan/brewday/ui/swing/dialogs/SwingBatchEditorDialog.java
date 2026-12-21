@@ -27,6 +27,7 @@ import javax.swing.JComboBox;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
@@ -103,6 +104,7 @@ public class SwingBatchEditorDialog extends JDialog
 	private final Action cancelAction;
 	private boolean dismissedCleanly;
 	private boolean detectDirty = true;
+	private boolean initialInventoryConsumed;
 	private boolean suppressConsumeHandler;
 	private boolean suppressRecipeHandler;
 
@@ -113,17 +115,14 @@ public class SwingBatchEditorDialog extends JDialog
 		this.liveBatch = liveBatch;
 		this.draft = new Batch(liveBatch);
 
-		setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+		initialInventoryConsumed = liveBatch.isInventoryConsumed();
+		setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
 		addWindowListener(new WindowAdapter()
 		{
 			@Override
 			public void windowClosing(WindowEvent e)
 			{
-				if (!dismissedCleanly)
-				{
-					removeDraftFromDirty();
-					dismissedCleanly = true;
-				}
+				onCancel();
 			}
 		});
 
@@ -443,11 +442,28 @@ public class SwingBatchEditorDialog extends JDialog
 
 	private void onCancel()
 	{
-		if (!dismissedCleanly)
+		if (dismissedCleanly)
 		{
-			removeDraftFromDirty();
-			dismissedCleanly = true;
+			dispose();
+			return;
 		}
+		boolean dirty = dirtyState.isDirty(draft)
+			|| draft.isInventoryConsumed() != initialInventoryConsumed;
+		if (dirty)
+		{
+			int choice = JOptionPane.showConfirmDialog(
+				this,
+				getUiString("editor.cancel.discard.msg"),
+				getUiString("ui.cancel"),
+				JOptionPane.YES_NO_OPTION,
+				JOptionPane.WARNING_MESSAGE);
+			if (choice != JOptionPane.YES_OPTION)
+			{
+				return;
+			}
+		}
+		removeDraftFromDirty();
+		dismissedCleanly = true;
 		dispose();
 	}
 
@@ -637,7 +653,9 @@ public class SwingBatchEditorDialog extends JDialog
 			}
 			if (detectDirty)
 			{
-				refreshBatchAnalysis();
+				// Re-run the batch against the edited measurements so derived
+				// metrics such as ABV and attenuation follow measured OG and FG.
+				reloadMeasurementsAndAnalysisAndBom();
 				dirtyState.markDirty(draft);
 			}
 			fireTableRowsUpdated(rowIndex, rowIndex);

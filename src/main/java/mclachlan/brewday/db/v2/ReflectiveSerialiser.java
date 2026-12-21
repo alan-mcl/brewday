@@ -127,31 +127,31 @@ public class ReflectiveSerialiser<E extends V2DataObject> implements V2Serialise
 				{
 					if (parameterType == String.class)
 					{
-						setMethod.invoke(result, (String)value);
+						setMethod.invoke(result, value == null ? null : String.valueOf(value));
 					}
 					else if (parameterType == Integer.class || parameterType == int.class)
 					{
-						setMethod.invoke(result, Integer.valueOf((String)value));
+						setMethod.invoke(result, value == null ? null : mclachlan.brewday.db.JsonScalars.asDouble(value).intValue());
 					}
 					else if (parameterType == Short.class|| parameterType == short.class)
 					{
-						setMethod.invoke(result, Short.valueOf((String)value));
+						setMethod.invoke(result, value == null ? null : (short)mclachlan.brewday.db.JsonScalars.asDouble(value).intValue());
 					}
 					else if (parameterType == Byte.class|| parameterType == byte.class)
 					{
-						setMethod.invoke(result, Byte.valueOf((String)value));
+						setMethod.invoke(result, value == null ? null : (byte)mclachlan.brewday.db.JsonScalars.asDouble(value).intValue());
 					}
 					else if (parameterType == Double.class || parameterType == double.class)
 					{
-						setMethod.invoke(result, Double.valueOf((String)value));
+						setMethod.invoke(result, mclachlan.brewday.db.JsonScalars.asDouble(value));
 					}
 					else if (parameterType == Float.class|| parameterType == float.class)
 					{
-						setMethod.invoke(result, Float.valueOf((String)value));
+						setMethod.invoke(result, value == null ? null : mclachlan.brewday.db.JsonScalars.asDouble(value).floatValue());
 					}
 					else if (parameterType == Boolean.class || parameterType == boolean.class)
 					{
-						setMethod.invoke(result, Boolean.valueOf((String)value));
+						setMethod.invoke(result, mclachlan.brewday.db.JsonScalars.asBoolean(value));
 					}
 					else if (parameterType == Character.class || parameterType == char.class)
 					{
@@ -170,7 +170,7 @@ public class ReflectiveSerialiser<E extends V2DataObject> implements V2Serialise
 						{
 							if (value != null)
 							{
-								setMethod.invoke(result, Enum.valueOf(parameterType, (String)value));
+								setMethod.invoke(result, Enum.valueOf(parameterType, String.valueOf(value)));
 							}
 						}
 						else

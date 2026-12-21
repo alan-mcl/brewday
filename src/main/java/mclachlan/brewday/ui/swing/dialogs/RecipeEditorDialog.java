@@ -149,17 +149,13 @@ public class RecipeEditorDialog extends JDialog
 		this.processTemplateMode = processTemplateMode;
 		this.draft = new Recipe(liveRecipe);
 
-		setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+		setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
 		addWindowListener(new WindowAdapter()
 		{
 			@Override
 			public void windowClosing(WindowEvent e)
 			{
-				if (!dismissedCleanly)
-				{
-					removeDraftSubtreeFromDirty();
-					dismissedCleanly = true;
-				}
+				onCancel();
 			}
 		});
 
@@ -799,12 +795,52 @@ public class RecipeEditorDialog extends JDialog
 
 	private void onCancel()
 	{
-		if (!dismissedCleanly)
+		if (dismissedCleanly)
 		{
-			removeDraftSubtreeFromDirty();
-			dismissedCleanly = true;
+			dispose();
+			return;
 		}
+		if (isDraftDirty() && !confirmDiscard())
+		{
+			return;
+		}
+		removeDraftSubtreeFromDirty();
+		dismissedCleanly = true;
 		dispose();
+	}
+
+	private boolean isDraftDirty()
+	{
+		if (dirtyState.isDirty(draft))
+		{
+			return true;
+		}
+		for (ProcessStep step : draft.getSteps())
+		{
+			if (dirtyState.isDirty(step))
+			{
+				return true;
+			}
+			for (IngredientAddition addition : step.getIngredientAdditions())
+			{
+				if (dirtyState.isDirty(addition))
+				{
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	private boolean confirmDiscard()
+	{
+		int choice = JOptionPane.showConfirmDialog(
+			this,
+			getUiString("editor.cancel.discard.msg"),
+			getUiString("ui.cancel"),
+			JOptionPane.YES_NO_OPTION,
+			JOptionPane.WARNING_MESSAGE);
+		return choice == JOptionPane.YES_OPTION;
 	}
 
 	private void removeDraftSubtreeFromDirty()

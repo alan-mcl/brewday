@@ -89,11 +89,13 @@ public class WaterScreenTest
 
 		dialog.confirm = true;
 		invokeEdt(() -> screen.getSaveAction().actionPerformed(null));
+		SwingTestSupport.awaitBackground(() -> dbPort.saveCount == 1 && !dirty.hasDirty());
 		assertEquals(1, dbPort.saveCount);
 		assertFalse(dirty.hasDirty());
 
 		dirty.markDirty("water");
 		invokeEdt(() -> screen.getUndoAction().actionPerformed(null));
+		SwingTestSupport.awaitBackground(() -> dbPort.loadCount == 1 && !dirty.hasDirty());
 		assertEquals(1, dbPort.loadCount);
 		assertFalse(dirty.hasDirty());
 
@@ -135,17 +137,9 @@ public class WaterScreenTest
 		assertTrue(((String)screen.getFilterAction().getValue(Action.SHORT_DESCRIPTION)).contains("Ctrl/Cmd+F"));
 		assertTrue(((String)screen.getExportAction().getValue(Action.SHORT_DESCRIPTION)).contains("Ctrl/Cmd+X"));
 
-		KeyStroke saveKs = ActionHotkeySupport.ctrlOrCmd(KeyEvent.VK_S);
-		Object saveMap = screen.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).get(saveKs);
-		assertEquals("water.hotkey.save", saveMap);
-
-		KeyStroke undoUKs = ActionHotkeySupport.ctrlOrCmd(KeyEvent.VK_U);
-		Object undoUMap = screen.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).get(undoUKs);
-		assertEquals("water.hotkey.undoU", undoUMap);
-
-		KeyStroke undoZKs = ActionHotkeySupport.ctrlOrCmd(KeyEvent.VK_Z);
-		Object undoZMap = screen.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).get(undoZKs);
-		assertEquals("water.hotkey.undoZ", undoZMap);
+		// Save All and Undo All shortcuts are owned by the application frame.
+		assertNotNull(screen.getSaveAction());
+		assertNotNull(screen.getUndoAction());
 
 		KeyStroke duplicateKs = ActionHotkeySupport.ctrlOrCmd(KeyEvent.VK_D);
 		Object duplicateMap = screen.getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT).get(duplicateKs);
@@ -392,6 +386,7 @@ public class WaterScreenTest
 
 		dialog.confirm = true;
 		invokeEdt(() -> screen.getSaveAction().actionPerformed(null));
+		SwingTestSupport.awaitBackground(() -> !dirty.hasDirty());
 		assertEquals(Font.PLAIN, rowFontStyle(screen, 0));
 
 		dialog.nextEditedWater = water("DirtyMe", 32, 12, 10, 16, 7.2);
@@ -400,6 +395,7 @@ public class WaterScreenTest
 		assertEquals(Font.BOLD, rowFontStyle(screen, 0));
 
 		invokeEdt(() -> screen.getUndoAction().actionPerformed(null));
+		SwingTestSupport.awaitBackground(() -> !dirty.hasDirty());
 		assertEquals(Font.PLAIN, rowFontStyle(screen, 0));
 	}
 

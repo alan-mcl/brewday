@@ -278,10 +278,52 @@ public class Volumes
 	 */
 	public String getVolumeByType(Volume.Type type, Recipe recipe)
 	{
-		String result = null;
-		recipe.sortSteps(new ProcessLog()); // todo pass in the process log
+		List<String> candidates = getUnconsumedVolumesByType(type, recipe, new ProcessLog());
+		return candidates.isEmpty() ? null : candidates.get(candidates.size() - 1);
+	}
 
-		for (ProcessStep ps : recipe.getSteps())
+	/*-------------------------------------------------------------------------*/
+	/**
+	 * @return unconsumed volumes of {@code type}, in topological step order.
+	 * 	Does not reorder the recipe's step list.
+	 */
+	public List<String> getUnconsumedVolumesByType(
+		Volume.Type type,
+		Recipe recipe,
+		ProcessLog log)
+	{
+		return collectUnconsumedVolumesByType(type, recipe, log, false);
+	}
+
+	/*-------------------------------------------------------------------------*/
+	/**
+	 * @return every unconsumed volume of {@code type}, in topological step order,
+	 * 	including secondary outputs of a step such as the two outputs of a split.
+	 * 	Does not reorder the recipe's step list.
+	 */
+	public List<String> getAllUnconsumedVolumesByType(
+		Volume.Type type,
+		Recipe recipe,
+		ProcessLog log)
+	{
+		return collectUnconsumedVolumesByType(type, recipe, log, true);
+	}
+
+	/*-------------------------------------------------------------------------*/
+	private List<String> collectUnconsumedVolumesByType(
+		Volume.Type type,
+		Recipe recipe,
+		ProcessLog log,
+		boolean includeSecondaryOutputs)
+	{
+		List<String> result = new ArrayList<>();
+		List<ProcessStep> ordered = recipe.topologicalSteps(log);
+		if (ordered == null)
+		{
+			ordered = recipe.getSteps();
+		}
+
+		for (ProcessStep ps : ordered)
 		{
 			for (String vol : ps.getOutputVolumes())
 			{
@@ -297,8 +339,17 @@ public class Volumes
 					}
 					if (!consumed)
 					{
-						result = vol;
-						break;
+						if (!result.contains(vol))
+						{
+							result.add(vol);
+						}
+						if (!includeSecondaryOutputs)
+						{
+							// When a step has multiple unconsumed outputs of the type,
+							// the primary lookup uses the first listed output
+							// (batch sparge combined wort before isolated sparge runnings).
+							break;
+						}
 					}
 				}
 			}

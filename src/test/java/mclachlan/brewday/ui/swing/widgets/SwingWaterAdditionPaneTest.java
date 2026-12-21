@@ -69,7 +69,7 @@ public class SwingWaterAdditionPaneTest
 			SwingQuantityEditWidget<?> tempW = edits.get(1);
 			assertNotNull(tempW);
 			tempW.getTextField().setText("22");
-			tempW.getTextField().transferFocus();
+			for (java.awt.event.FocusListener focusListener : tempW.getTextField().getFocusListeners()) { focusListener.focusLost(new java.awt.event.FocusEvent(tempW.getTextField(), java.awt.event.FocusEvent.FOCUS_LOST)); }
 		});
 
 		SwingUtilities.invokeAndWait(() ->

@@ -60,7 +60,7 @@ public class QuantityValueSerialiser<T extends Quantity> implements V2Serialiser
 				}
 				else
 				{
-					value = Double.valueOf((String)obj);
+					value = JsonScalars.asDouble(obj);
 				}
 				Constructor declaredConstructor = clazz.getDeclaredConstructor(double.class);
 				return (T)declaredConstructor.newInstance((double)value);

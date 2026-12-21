@@ -1,5 +1,7 @@
 package mclachlan.brewday.ui.swing.screens;
 
+import mclachlan.brewday.ui.swing.app.DatabaseActionsCoordinator;
+
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.FlowLayout;
@@ -110,7 +112,7 @@ public class WaterParametersScreen extends JPanel implements SwingScreen
 		editAction = commandAction("common.edit", "water.parameters.edit.action", SwingIcons.IconKey.EDIT, this::editSelected);
 		duplicateAction = commandAction("common.duplicate", "water.parameters.duplicate.action", SwingIcons.IconKey.DUPLICATE, this::duplicateSelected);
 		renameAction = commandAction("editor.rename", "water.parameters.rename.action", SwingIcons.IconKey.RENAME, this::renameSelected);
-		deleteAction = commandAction("common.remove", "water.parameters.delete.action", SwingIcons.IconKey.DELETE, this::deleteSelected);
+		deleteAction = commandAction("common.delete", "water.parameters.delete.action", SwingIcons.IconKey.DELETE, this::deleteSelected);
 		editAction.setEnabled(false);
 		duplicateAction.setEnabled(false);
 		renameAction.setEnabled(false);
@@ -447,16 +449,18 @@ public class WaterParametersScreen extends JPanel implements SwingScreen
 		{
 			return;
 		}
-		try
+		if (DatabaseActionsCoordinator.requestSaveAll())
 		{
-			dbPort.saveAll();
-			dirtyState.clear();
-			refresh();
+			return;
 		}
-		catch (Exception e)
-		{
-			dialogPort.showError(parent, e, getUiString("ui.error"));
-		}
+		DatabaseActionsCoordinator.runInBackground(
+			parent,
+			dirtyState,
+			() -> dbPort.saveAll(),
+			() ->
+			{
+				refresh();
+			});
 	}
 
 	private void undoAll()
@@ -465,16 +469,18 @@ public class WaterParametersScreen extends JPanel implements SwingScreen
 		{
 			return;
 		}
-		try
+		if (DatabaseActionsCoordinator.requestUndoAll())
 		{
-			dbPort.loadAll();
-			dirtyState.clear();
-			refresh();
+			return;
 		}
-		catch (Exception e)
-		{
-			dialogPort.showError(parent, e, getUiString("ui.error"));
-		}
+		DatabaseActionsCoordinator.runInBackground(
+			parent,
+			dirtyState,
+			() -> dbPort.loadAll(),
+			() ->
+			{
+				refresh();
+			});
 	}
 
 	private void exportCsv()

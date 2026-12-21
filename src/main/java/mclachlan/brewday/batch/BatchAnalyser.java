@@ -43,6 +43,16 @@ public class BatchAnalyser
 		List<String> result = new ArrayList<String>();
 		Recipe recipe = Database.getInstance().getRecipes().get(batch.getRecipe());
 		EquipmentProfile equipmentProfile = Database.getInstance().getEquipmentProfiles().get(recipe.getEquipmentProfile());
+
+		// Apply measured batch values before reading derived metrics.
+		recipe.run();
+		if (equipmentProfile != null)
+		{
+			ProcessLog log = new ProcessLog();
+			recipe.sortSteps(log);
+			recipe.run(batch.getActualVolumes(), equipmentProfile, log);
+		}
+
 		Set<String> outputVolumes = recipe.getVolumes().getOutputVolumes();
 
 		// output analysis of mash steps
@@ -108,6 +118,17 @@ public class BatchAnalyser
 				{
 					measuredAbv = measV.getAbv().get();
 				}
+				else if (measV.getAbv() != null
+					&& measV.getGravity() != null
+					&& !measV.getGravity().isEstimated()
+					&& hasMeasuredOriginalGravity(batch, measV))
+				{
+					// Packaging can leave the derived ABV flagged as estimated.
+					// A measured pre-boil gravity can also reach packaged OG through
+					// volume changes that mark the derived OG as estimated.
+					// When OG and FG were both measured, report the ABV calculated from them.
+					measuredAbv = measV.getAbv().get();
+				}
 				result.add(getMsg(estV.getAbv().get(), measuredAbv, "batch.analysis.abv"));
 
 
@@ -119,7 +140,8 @@ public class BatchAnalyser
 
 				if (measV.getOriginalGravity() != null && measV.getGravity() != null)
 				{
-					if (!measV.getOriginalGravity().isEstimated() && !measV.getGravity().isEstimated())
+					if (!measV.getGravity().isEstimated()
+						&& hasMeasuredOriginalGravity(batch, measV))
 					{
 						measApparentAtten = Equations.calcAttenuation(
 							measV.getOriginalGravity(), measV.getGravity());
@@ -139,6 +161,59 @@ public class BatchAnalyser
 		}
 
 		return result;
+	}
+
+	/*-------------------------------------------------------------------------*/
+	/**
+	 * True when the packaged original gravity is itself measured, or when a wort
+	 * gravity in the batch was measured and therefore feeds the derived OG.
+	 */
+	private boolean hasMeasuredOriginalGravity(Batch batch, Volume packaged)
+	{
+		if (packaged.getOriginalGravity() != null && !packaged.getOriginalGravity().isEstimated())
+		{
+			return true;
+		}
+		if (batch.getActualVolumes() == null || packaged.getName() == null)
+		{
+			return false;
+		}
+
+		Recipe recipe = Database.getInstance().getRecipes().get(batch.getRecipe());
+		if (recipe == null)
+		{
+			return false;
+		}
+
+		Deque<String> pending = new ArrayDeque<>();
+		pending.add(packaged.getName());
+		Set<String> seen = new HashSet<>();
+		while (!pending.isEmpty())
+		{
+			String name = pending.remove();
+			if (!seen.add(name))
+			{
+				continue;
+			}
+			if (batch.getActualVolumes().contains(name))
+			{
+				Volume volume = batch.getActualVolumes().getVolume(name);
+				if (volume.getType() == Volume.Type.WORT
+					&& volume.getGravity() != null
+					&& !volume.getGravity().isEstimated())
+				{
+					return true;
+				}
+			}
+			for (ProcessStep step : recipe.getSteps())
+			{
+				if (step.getOutputVolumes().contains(name))
+				{
+					pending.addAll(step.getInputVolumes());
+				}
+			}
+		}
+		return false;
 	}
 
 	/*-------------------------------------------------------------------------*/

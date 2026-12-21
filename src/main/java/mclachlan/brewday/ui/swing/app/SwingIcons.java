@@ -568,7 +568,7 @@ public class SwingIcons
 			case BREWING_SETTINGS_MASH -> IconKey.MASH;
 			case BACKEND_SETTINGS_LOCAL_FILESYSTEM -> IconKey.LOCAL_FILESYSTEM;
 			case BACKEND_SETTINGS_GIT -> IconKey.GIT;
-			case HELP -> IconKey.HELP;
+			case HELP, USER_GUIDE -> IconKey.HELP;
 			case ABOUT -> IconKey.BREWDAY;
 		};
 	}

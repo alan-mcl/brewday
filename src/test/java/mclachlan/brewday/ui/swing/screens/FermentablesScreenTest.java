@@ -63,11 +63,13 @@ public class FermentablesScreenTest
 
 		dialog.confirm = true;
 		invokeEdt(() -> screen.getSaveAction().actionPerformed(null));
+		SwingTestSupport.awaitBackground(() -> dbPort.saveCount == 1 && !dirty.hasDirty());
 		assertEquals(1, dbPort.saveCount);
 		assertFalse(dirty.hasDirty());
 
 		dirty.markDirty("fermentables");
 		invokeEdt(() -> screen.getUndoAction().actionPerformed(null));
+		SwingTestSupport.awaitBackground(() -> dbPort.loadCount == 1 && !dirty.hasDirty());
 		assertEquals(1, dbPort.loadCount);
 		assertFalse(dirty.hasDirty());
 	}

@@ -1,5 +1,7 @@
 package mclachlan.brewday.ui.swing.screens;
 
+import mclachlan.brewday.ui.swing.app.DatabaseActionsCoordinator;
+
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.FlowLayout;
@@ -527,17 +529,19 @@ public class RecipesScreen extends JPanel implements SwingScreen
 		{
 			return;
 		}
-		try
+		if (DatabaseActionsCoordinator.requestSaveAll())
 		{
-			dbPort.saveAll();
-			dirtyState.clear();
-			refresh();
-			onTagsMayHaveChanged();
+			return;
 		}
-		catch (Exception e)
-		{
-			dialogPort.showError(parent, e, getUiString("ui.error"));
-		}
+		DatabaseActionsCoordinator.runInBackground(
+			parent,
+			dirtyState,
+			() -> dbPort.saveAll(),
+			() ->
+			{
+				refresh();
+				onTagsMayHaveChanged();
+			});
 	}
 
 	private void undoAll()
@@ -546,17 +550,19 @@ public class RecipesScreen extends JPanel implements SwingScreen
 		{
 			return;
 		}
-		try
+		if (DatabaseActionsCoordinator.requestUndoAll())
 		{
-			dbPort.loadAll();
-			dirtyState.clear();
-			refresh();
-			onTagsMayHaveChanged();
+			return;
 		}
-		catch (Exception e)
-		{
-			dialogPort.showError(parent, e, getUiString("ui.error"));
-		}
+		DatabaseActionsCoordinator.runInBackground(
+			parent,
+			dirtyState,
+			() -> dbPort.loadAll(),
+			() ->
+			{
+				refresh();
+				onTagsMayHaveChanged();
+			});
 	}
 
 	private void exportCsv()
@@ -838,6 +844,16 @@ public class RecipesScreen extends JPanel implements SwingScreen
 	int rowFontStyle(int viewRow)
 	{
 		Component comp = table.prepareRenderer(table.getCellRenderer(viewRow, 0), viewRow, 0);
+		if (comp instanceof javax.swing.JPanel panel)
+		{
+			for (Component child : panel.getComponents())
+			{
+				if (child instanceof javax.swing.JLabel label && label.getIcon() == null && !label.getText().isEmpty())
+				{
+					return label.getFont().getStyle();
+				}
+			}
+		}
 		return comp.getFont().getStyle();
 	}
 

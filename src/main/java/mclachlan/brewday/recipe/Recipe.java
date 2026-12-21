@@ -120,6 +120,10 @@ public class Recipe implements V2DataObject
 	public Recipe(String name)
 	{
 		this.name = name;
+		this.volumes = new Volumes();
+		this.log = new ProcessLog();
+		this.steps = new ArrayList<>();
+		this.tags = new ArrayList<>();
 	}
 
 	/*-------------------------------------------------------------------------*/
@@ -227,7 +231,13 @@ public class Recipe implements V2DataObject
 			return;
 		}
 
-		for (ProcessStep s : getSteps())
+		List<ProcessStep> executionOrder = topologicalSteps(log);
+		if (executionOrder == null)
+		{
+			executionOrder = getSteps();
+		}
+
+		for (ProcessStep s : executionOrder)
 		{
 			s.setRecipe(this);
 
@@ -548,21 +558,37 @@ public class Recipe implements V2DataObject
 	 */
 	public void sortSteps(ProcessLog log)
 	{
+		List<ProcessStep> ordered = topologicalSteps(log);
+		if (ordered != null)
+		{
+			this.steps = ordered;
+		}
+	}
+
+	/*-------------------------------------------------------------------------*/
+	/**
+	 * Returns the process steps in topological order without changing
+	 * {@link #getSteps()}. Returns {@code null} when the dependency graph
+	 * contains a cycle.
+	 */
+	public List<ProcessStep> topologicalSteps(ProcessLog log)
+	{
 		DirectedAcyclicGraph<ProcessStep, String> graph =
 			new DirectedAcyclicGraph<>(String.class);
 
 		if (!buildProcessStepDag(graph, log))
 		{
-			return;
+			return null;
 		}
 
 		TopologicalOrderIterator<ProcessStep, String> iter = new TopologicalOrderIterator<>(graph);
 
-		this.steps = new ArrayList<>();
+		List<ProcessStep> ordered = new ArrayList<>();
 		while (iter.hasNext())
 		{
-			steps.add(iter.next());
+			ordered.add(iter.next());
 		}
+		return ordered;
 	}
 
 	/*-------------------------------------------------------------------------*/

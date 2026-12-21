@@ -186,5 +186,11 @@ public class EditWaterDialogTest
 		{
 			lastErrorMessage = message;
 		}
+
+		@Override
+		protected void showValidationError(Throwable t)
+		{
+			lastErrorMessage = t.getMessage();
+		}
 	}
 }

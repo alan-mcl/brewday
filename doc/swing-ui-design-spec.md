@@ -185,6 +185,10 @@ Frame-level shortcuts are registered on the root pane:
 - Ctrl/Cmd+Shift+Q: request application exit (same as closing the main window)
 - F1: select Help > About Brewday
 
+Help contains **User Guide** and **About Brewday**. User Guide displays
+`doc/user-guide.md`, which describes process-centric recipes, saving, batches,
+and known limitations.
+
 Closing the main window (title bar **X**) runs the same exit path. If
 `DirtyStateService.hasDirty()` is true, a **Yes/No** warning confirms discarding
 unsaved work (`editor.discard.all.msg` / `ui.exit`); **No** keeps the app open.
@@ -240,6 +244,11 @@ Typical keyboard model:
 
 Save All and Undo All toolbar buttons remain present (legacy parity intent), but
 the frame owns the canonical Ctrl/Cmd+S, Ctrl/Cmd+U, and Ctrl/Cmd+Z paths.
+Screen toolbar Save All and Undo All confirm, then use the same background
+coordinator as the frame actions. The frame writes or reloads the database in a
+`SwingWorker`, clears dirty state, and refreshes every screen. When no frame is
+registered, the screen runs its database operation in a background worker and
+refreshes itself.
 
 ## 3.3 Dialog contract
 
@@ -416,7 +425,7 @@ All Swing component creation and mutation must occur on the EDT.
 
 Background work uses `SwingWorker` or equivalent EDT handoff:
 
-- Global Save All / Undo All
+- Global Save All / Undo All, including the same actions from screen toolbars
 - BeerXML, batches CSV, and Brewday DB import parsing/apply flows
 - Git backend enable/disable/sync operations
 - Any document generation or future long-running utility workflow that would
@@ -487,8 +496,10 @@ Dirty tokens:
 
 `RecipeEditorDialog` is an application-modal draft editor. It clones the live
 recipe on open. OK applies the draft to the live recipe and marks the live
-recipe/steps dirty; Cancel or window close removes draft dirty entries and
-leaves the live recipe unchanged.
+recipe/steps dirty. If the draft or any of its steps or ingredient additions is
+dirty, Cancel or window close asks whether to discard those changes. Declining
+keeps the editor open. Confirming removes draft dirty entries and leaves the
+live recipe unchanged. Cancel with no draft changes closes without a prompt.
 
 Layout:
 
@@ -697,8 +708,10 @@ Dirty tokens:
 
 `SwingBatchEditorDialog` is an application-modal draft editor. It clones the live
 batch on open. OK applies the draft to the live batch and marks the live batch
-dirty; Cancel or window close removes draft dirty entries and leaves other live
-batch fields unchanged.
+dirty. If the draft is dirty, or inventory consumption changed while the editor
+was open, Cancel or window close asks whether to discard the changes. Declining
+keeps the editor open. Confirming removes draft dirty entries and leaves other
+live batch fields unchanged. Cancel with no draft changes closes without a prompt.
 
 The batch editor is a modal dialog for batch details, measurements, recipe bill
 of materials, inventory consumption, and document generation.
@@ -810,6 +823,13 @@ Editor fields include:
 
 Rename/delete cascades update recipes that reference the equipment profile and
 mark recipes dirty.
+
+Renaming a fermentable, hop, yeast, misc ingredient, or water through
+`ReferenceRenameCascade` updates copied ingredient references in recipes,
+process templates, computed volumes, and batch actual volumes, and renames the
+matching inventory line. Renaming a style updates package-step style references.
+Water parameter profiles are selected by the Water Builder and are not stored as
+references in recipes, so renaming one does not rewrite other records.
 
 Dirty tokens:
 
@@ -1778,8 +1798,6 @@ Recipe/process widgets:
 - `SwingProcessStepGraphPanel` (layered graph renderer inside scroll pane)
 - `ProcessStepGraphTooltipBuilder` (HTML node tooltips for process graph)
 - `GraphCamera` (zoom/pan transform for process graph panel)
-- `SwingProcessStepGraphView` (force-layout graph; retained, unused by editor)
-- `mclachlan.brewday.ui.processgraph` (layout/routing helpers for the view; retained, unused by editor)
 - `SwingRecipeInfoPanel`
 - `SwingRecipeBillOfMaterialsPanel`
 - `SwingCardStack`

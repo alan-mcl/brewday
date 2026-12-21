@@ -19,12 +19,12 @@ Examples of processes impossible to represent in other brewing apps:
  * Arbitrarily complicated fermentation schedules
 
 Current status
--------------- 
-Alpha. 
+--------------
+Beta, version 0.93.
 
-This is alpha software; it might crash while you're doing important work, delete
-your saved data, calculate your recipe wrong, etc. Data saved with this version
-may not load in future versions.
+Brewday is used for day-to-day brewing. It is still a beta release on the way to
+1.0. Keep your own copy of the database directory if the recipes and batches matter
+to you.
 
 I have migrated my brewing to Brewday.
 
@@ -34,8 +34,12 @@ Brewday is licensed under the [GNU Affero General Public License v3.0](https://w
 
 Running it
 ----------
-* Grab the latest [release](https://github.com/alanmclachlan/brewday/releases).
-* Unzip and execute brewday.exe (requires 64-bit Windows).
+* Grab the latest [release](https://github.com/alan-mcl/brewday/releases).
+* Linux: extract the Linux archive and run `bin/Brewday` in the `Brewday` application directory.
+* Windows: run the Windows installer or executable from the release.
+* The staging zip runs with `java -jar brewday.jar` and needs JDK 21 or newer.
+
+See the [user guide](doc/user-guide.md) for building a process, saving, batches, and known limitations.
 
 Features
 ------------
@@ -53,6 +57,15 @@ Features
  * IBU calculation models: Tinseth, Rager, Garetz, Daniels
  * Mash pH models: MpH, EZ Water
  * The backend is json files in local storage.
+
+Known limitations
+-----------------
+ * Fermentation results use heuristic estimates for yeast activity, blends, and chained fermentation phases.
+ * Colour uses the Morey equation at mash volume and an empirical adjustment at the boil.
+ * Heating keeps the volume constant, so evaporation during heating is not modelled.
+ * Hop utilisation carried from mash and lauter can make iso-alpha mass and reported IBU differ.
+ * BeerXML is import-only.
+ * One previous backup revision is kept, and files in `sensitive/` are outside that backup.
  
 Screenshots
 -----------

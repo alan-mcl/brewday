@@ -74,11 +74,13 @@ public class BatchesScreenTest
 
 		dialog.confirm = true;
 		invokeEdt(() -> screen.getSaveAction().actionPerformed(null));
+		SwingTestSupport.awaitBackground(() -> dbPort.saveCount == 1 && !dirty.hasDirty());
 		assertEquals(1, dbPort.saveCount);
 		assertFalse(dirty.hasDirty());
 
 		dirty.markDirty("batches");
 		invokeEdt(() -> screen.getUndoAction().actionPerformed(null));
+		SwingTestSupport.awaitBackground(() -> dbPort.loadCount == 1 && !dirty.hasDirty());
 		assertEquals(1, dbPort.loadCount);
 		assertFalse(dirty.hasDirty());
 	}
@@ -100,7 +102,9 @@ public class BatchesScreenTest
 		invokeEdt(() -> screen.getFilterField().setText("lager"));
 		assertEquals(1, screen.getTable().getRowCount());
 
-		invokeEdt(() -> screen.getFilterField().setText("A"));
+		// The filter matches every displayed column, including the date text
+		// ("01 Jan 2020" contains "a"), so use the recipe name of batch A.
+		invokeEdt(() -> screen.getFilterField().setText("ipa"));
 		assertEquals(1, screen.getTable().getRowCount());
 		assertEquals("A", screen.getTable().getValueAt(0, 0));
 	}
@@ -167,6 +171,27 @@ public class BatchesScreenTest
 			topId[0] = (String)((DefaultTableModel)screen.getTable().getModel()).getValueAt(modelRow, 0);
 		});
 		assertEquals("newer", topId[0]);
+	}
+
+	@Test
+	public void visibleDateColumnSortsChronologically() throws Exception
+	{
+		FakeDbPort dbPort = new FakeDbPort();
+		dbPort.batches.put("january", batch("january", "R", LocalDate.of(2024, 1, 2)));
+		dbPort.batches.put("december", batch("december", "R", LocalDate.of(2023, 12, 31)));
+		dbPort.batches.put("february", batch("february", "R", LocalDate.of(2024, 2, 1)));
+		BatchesScreen screen = createScreen(dbPort, new FakeDialogPort(), new DirtyStateService(),
+			new BatchesScreen.NoOpRenameHook(), new BatchesScreen.NoOpDeleteHook());
+
+		invokeEdt(() -> screen.getRowSorter().setSortKeys(
+			List.of(new RowSorter.SortKey(2, SortOrder.ASCENDING))));
+
+		invokeEdt(() ->
+		{
+			assertEquals("december", screen.getTable().getValueAt(0, 0));
+			assertEquals("january", screen.getTable().getValueAt(1, 0));
+			assertEquals("february", screen.getTable().getValueAt(2, 0));
+		});
 	}
 
 	@Test
