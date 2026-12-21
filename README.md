@@ -2,12 +2,10 @@
 
 Brewday is a beer brewing app that is process-centric instead of recipe-centric.
 
-The recipe-centric UX approach and data models of all other available beer 
-brewing apps haven't really changed since ProMash. Brewday attempts to put the 
-focus on process design, rather than recipe design. It aims to support building 
-process flows impossible with current software.
+The recipe-centric UX approach and data models of all other available beer brewing apps haven't really changed since ProMash. Brewday attempts to put the focus on process design, rather than recipe design. It aims to support building process flows impossible with current software.
 
-Examples of processes impossible to represent in other brewing apps:
+Examples of processes that are hard or impossible to represent in other brewing apps:
+
  * Parti-gyle brewing 
  * Splitting a batch at any stage, for example
      * Before the boil
@@ -22,11 +20,10 @@ Current status
 --------------
 Beta, version 0.93.
 
-Brewday is used for day-to-day brewing. It is still a beta release on the way to
-1.0. Keep your own copy of the database directory if the recipes and batches matter
+Brewday is used for day-to-day brewing. It is still a beta release on the way to 1.0. Keep your own copy of the database directory if the recipes and batches matter  
 to you.
 
-I have migrated my brewing to Brewday.
+I have migrated all my brewing to Brewday.
 
 License
 -------
@@ -43,20 +40,19 @@ See the [user guide](doc/user-guide.md) for building a process, saving, batches,
 
 Features
 ------------
- * Process centric recipe design. Process steps can be combined in any way to 
- create processes of arbitrary complexity. 
- * Process templates can be saved for future use creating similar recipes.
- * Equipment profiles
- * Separation of recipes vs batches in a 1-to-many relationship. 
- * Inventory management integrated with batches.
- * Reference database of waters, water profiles, fermentables, hops, yeast, misc.
- * Reference database of styles.
- * BeerXML import. CSV import of batch data.
- * Water Builder tool that uses linear programming to find water additions to fit a 
- water profile.
- * IBU calculation models: Tinseth, Rager, Garetz, Daniels
- * Mash pH models: MpH, EZ Water
- * The backend is json files in local storage.
+
+- Process centric recipe design. Process steps can be combined in any way to create processes of arbitrary complexity. 
+- Process templates can be saved for future use creating similar recipes.
+- Equipment profiles
+- Separation of recipes vs batches in a 1-to-many relationship. 
+- Inventory management integrated with batches.
+- Reference database of waters, water profiles, fermentables, hops, yeast, misc.
+- Reference database of styles.
+- BeerXML import. CSV import of batch data.
+- Water Builder tool that uses linear programming to find water additions to fit a water profile.
+- IBU calculation models: Tinseth, Rager, Garetz, Daniels
+- Mash pH models: MpH, EZ Water
+- The backend is json files in local storage, with optional sync to an external git.
 
 Known limitations
 -----------------
@@ -66,7 +62,7 @@ Known limitations
  * Hop utilisation carried from mash and lauter can make iso-alpha mass and reported IBU differ.
  * BeerXML is import-only.
  * One previous backup revision is kept, and files in `sensitive/` are outside that backup.
- 
+
 Screenshots
 -----------
 **A generic all grain recipe featuring a step mash.**
@@ -84,4 +80,3 @@ Note that this is not a complete recipe.
 Look at that LP
 
 ![Water builder](doc/img/waterbuilder.png)
-
