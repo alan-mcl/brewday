@@ -342,7 +342,7 @@ public class HopStand extends FluidVolumeProcessStep
 		{
 			volOut.setVolume(new VolumeUnit(
 				volOut.getVolume().get() - hopAbsorptionLoss.get()));
-			log.addVerboseMessage(StringUtils.getProcessString("stand.hop.absorption.loss",
+			log.addVerboseMessage(StringUtils.getProcessString("hop.stand.hop.absorption.loss",
 				hopAbsorptionLoss.get(Quantity.Unit.LITRES)));
 		}
 

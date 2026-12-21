@@ -221,7 +221,23 @@ public class Split extends FluidVolumeProcessStep
 	@Override
 	public String describe(Volumes v)
 	{
-		return StringUtils.getProcessString("split.perc.step.name");
+		if (splitType == Type.ABSOLUTE)
+		{
+			if (splitVolume != null)
+			{
+				return StringUtils.getProcessString(
+					"split.abs.step.desc",
+					UiQuantityDisplay.describe(splitVolume));
+			}
+		}
+		else if (splitPercent != null)
+		{
+			return StringUtils.getProcessString(
+				"split.perc.step.desc",
+				splitPercent.get(Quantity.Unit.PERCENTAGE_DISPLAY));
+		}
+
+		return StringUtils.getProcessString("split.step.name");
 	}
 
 	@Override

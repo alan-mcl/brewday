@@ -483,6 +483,7 @@ public class RecipeEditorDialog extends JDialog
 		refreshLog();
 		refreshEndResult();
 		processGraphView.updateAfterRun(draft);
+		recipeTree.refreshNodeLabels();
 		refreshVisibleEditorSurfaces();
 	}
 

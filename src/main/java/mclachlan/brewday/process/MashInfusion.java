@@ -237,11 +237,26 @@ public class MashInfusion extends ProcessStep
 	@Override
 	public String describe(Volumes v)
 	{
+		TemperatureUnit temp = mashTemp;
+		if (temp == null && v != null && outputMashVolume != null && v.contains(outputMashVolume))
+		{
+			Volume mashVol = v.getVolume(outputMashVolume);
+			if (mashVol != null)
+			{
+				temp = mashVol.getTemperature();
+			}
+		}
+
+		if (temp == null)
+		{
+			return StringUtils.getProcessString("mash.infusion.step.desc.no.temp", getName());
+		}
+
 		Quantity.Unit tempUnit = UiUnitPreferences.from(Database.getInstance().getSettings())
 			.get(UiUnitPreferences.Slot.TEMPERATURE);
 		return StringUtils.getProcessString("mash.infusion.step.desc",
 			getName(),
-			mashTemp.describe(tempUnit));
+			temp.describe(tempUnit));
 	}
 
 	public String getOutputMashVolume()
